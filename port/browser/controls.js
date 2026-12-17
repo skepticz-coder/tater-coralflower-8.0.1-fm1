@@ -57,7 +57,7 @@ function failed(msg){
 function showStep(n){
   if(guided||prevStep===n)return;
   prevStep=n;$('step').textContent=n>0?'STEP '+n:n===-2?'DONE':n===-1?'LESSONS':'';
-  status(!course?'Ready to play. Use the panel or computer keyboard.':n===-2?'Lesson complete. Follow the screen to finish.':n===-1?'Turn SELECT to choose. Press OCT+ to start.':n===0?'Follow the screen. OCT+ confirms your choice.':'Follow the FM-1 screen. OCT− opens the lesson menu.');
+  status(!course?'White keys play. Upper keys silently select a chord. Right-click a key to latch or release it.':n===-2?'Lesson complete. Follow the screen to finish.':n===-1?'Turn SELECT to choose. Press OCT+ to start.':n===0?'Follow the screen. OCT+ confirms your choice.':'Follow the FM-1 screen. OCT− opens the lesson menu.');
 }
 $('vol').oninput=()=>{if(audio&&gain)gain.gain.setTargetAtTime(+$('vol').value/100,audio.currentTime,.015)};
 for(const [name,id] of [['back',12],['next',13],['transport',10]]){
@@ -128,7 +128,7 @@ function teach(){
   $('assist').hidden=!row;
   $('assist').textContent=row?'Try '+row[1]:'';
   $('transport').hidden=!!row;
-  status(row?'Use the highlighted control or the shortcut below.':'B · 7 M · D B · 7 M · D Q · B');
+  status(row?'Use the highlighted control or the Try button.':'B · 7 M · D B · 7 M · D Q · B');
 }
 function guideInput(c,n){
   if(!guided||index>=lesson.length)return true;

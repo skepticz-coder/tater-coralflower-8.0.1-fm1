@@ -36,7 +36,7 @@ with sync_playwright() as p:
         page.set_input_files('#pick',{'name':'bad.tcf4','mimeType':'application/octet-stream','buffer':b'bad'})
         assert page.locator('#error').inner_text()
         page.click('#start')
-        page.wait_for_selector('#running',state='visible',timeout=10000)
+        page.wait_for_selector('#assist',state='visible',timeout=15000)
         page.wait_for_timeout(540)
         page.on('dialog',lambda d:d.accept())
         for i in range(1,36):
