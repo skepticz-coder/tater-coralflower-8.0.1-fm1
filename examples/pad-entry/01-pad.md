@@ -5,8 +5,8 @@
 tempo 69
 kit Tight
 swing 0
-sounds VA:WARM PAD, FM6:SAW BASS, FM6:PLUCK
-mix 59 89 50 0
+sounds VA:WARM PAD, VA:SYNC BASS, FM6:PLUCK
+mix 60 78 50 0
 song A B
 pattern A 6
 bass 1 1:C2/2 3:G2/1 4:B2/1 5:C2/2 7:G2/1 8:B2/1 9:C2/2 11:G2/1 12:B2/1 13:C2/2 15:G2/1 16:B2/1

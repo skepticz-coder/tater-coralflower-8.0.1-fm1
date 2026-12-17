@@ -21,8 +21,7 @@ jobs:
       - run: sh examples/pad-entry/simulate.sh
       - run: python3 examples/pad-entry/render.py
       - run: python3 examples/pad-entry/test_harmony.py
-      - run: python3 examples/pad-entry/sweep.py
-      - name: Compare artist preview
+      - name: Compare artist preview and play auto-generated draft
         run: |
           python3 -m pip install imageio-ffmpeg==0.6.0
           python3 examples/pad-entry/preview.py

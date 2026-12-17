@@ -8,7 +8,7 @@ patterns={'A':['C','E','C','E','F','C'],'B':['F','C','D','C','E','F']}
 notes={'C':'C4 E4 G4 B4','E':'B3 E4 G4 B4','F':'C4 E4 F4 A4','D':'D4 F4 A4'}
 arp={'C':'C2 G2 B2','E':'E2 G2 B2','F':'F2 A2 C3','D':'D2 F2 A2'}
 order='AB'
-lines=['# Lesson 1: Let the pad in','- **Phrase ROOTS:** F4 C4 F4 C4 D4 C4 E4 F4','','## Backing',f'tempo {bpm}','kit Tight','swing 0','sounds VA:WARM PAD, FM6:SAW BASS, FM6:PLUCK','mix 59 89 50 0','song '+' '.join(order)]
+lines=['# Lesson 1: Let the pad in','- **Phrase ROOTS:** F4 C4 F4 C4 D4 C4 E4 F4','','## Backing',f'tempo {bpm}','kit Tight','swing 0','sounds VA:WARM PAD, VA:SYNC BASS, FM6:PLUCK','mix 60 78 50 0','song '+' '.join(order)]
 events=[]
 for key,bars in patterns.items():
     lines.append(f'pattern {key} {len(bars)}')

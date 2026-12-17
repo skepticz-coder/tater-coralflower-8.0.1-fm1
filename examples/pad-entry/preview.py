@@ -30,3 +30,16 @@ with tempfile.TemporaryDirectory() as d:
     if Path("build/audition/CoralFlower-native.wav").exists():
         sr,y=samples("build/audition/CoralFlower-native.wav")
         print("SIMBANDS",bands(sr,y[sr*8:sr*37]))
+    # Adopt the detected pulse. The preview starts roughly half a bar before a chord change.
+    from draft import lesson
+    import sys
+    sys.path.insert(0,'port/c4')
+    from pack_course import local_validator,compile_course,envelope
+    from walk import walk_pack
+    md,report=lesson(f,offset=1.74,bars=8)
+    print("DRAFT",report["grid_bpm"],[z["chord"] for z in report["segments"]])
+    draft=Path(d)/'01-draft.md'
+    draft.write_text(md)
+    pack=envelope(compile_course([draft],local_validator(Path(d))))
+    walk_pack([draft],pack,Path('build/parity/test_ui'))
+    print('PASS public preview to native C4 playback')

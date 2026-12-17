@@ -31,3 +31,28 @@ print('NATIVE',json.dumps(metrics))
 assert len(x)>37*44100 and rms(x)>.0001
 assert min(metrics['rms_per_second'][2:37])>.00001
 print('PASS native stereo, screen capture and wrong-root rejection')
+
+from pack_course import local_validator, compile_course, envelope
+import tempfile
+from harmony import extract
+print('NATIVE CHORDS',[s['chord'] for s in extract(22050,x[::2].mean(axis=1),69)][:12])
+with tempfile.TemporaryDirectory() as tmp:
+    tmp=Path(tmp)
+    source=tmp/'01-pad.md'
+    source.write_text(lesson.read_text().replace('song A B','mute A bass\nmute B bass\nsong A B'))
+    backing=envelope(compile_course([source],local_validator(tmp)))
+    isolated=tmp/'isolated.wav'
+    walk_pack([source], backing,Path('build/parity/test_ui'),wav=isolated)
+    with wave.open(str(isolated)) as w:
+        pad=np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,2)
+    assert rms(pad[8*44100:38*44100].astype(float)) > 25
+    start=int(8*60/69*44100)
+    end=int(48*60/69*44100)
+    for name,data in [('Backing',pad[start:end]),('Loop',np.rint(x[:end]*32768).astype('<i2'))]:
+        with wave.open(str(folder/(name+'.wav')),'wb') as w:
+            w.setparams((2,2,44100,0,'NONE',''))
+            w.writeframes(data.tobytes())
+    print('PASS backing solo',len(pad))
+assert metrics['rail_samples']==0
+assert metrics['duration']>=41
+assert 0.8<rms(x[8*44100:36*44100])/rms(x[44100:6*44100])<4
