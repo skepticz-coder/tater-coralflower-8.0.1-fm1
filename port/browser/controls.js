@@ -34,6 +34,7 @@ function selectCourse(body,title){
   $('hint').hidden=body!==demoPack;$('error').textContent='';
   status('Ready. Press Start to enable audio.');
   for(const c of [$('lcd'),$('mini')]) c.getContext('2d').clearRect(0,0,240,240);
+  splash();
 }
 $('demo').onclick=()=>selectCourse(demoPack,'Let the pad in');
 $('free').onclick=()=>selectCourse(null,'Free play');
@@ -60,3 +61,19 @@ $('vol').oninput=()=>{if(audio&&gain)gain.gain.setTargetAtTime(+$('vol').value/1
 for(const [name,id] of [['back',12],['next',13],['transport',10]]){
   $(name).onclick=()=>{svg.focus({preventScroll:true});window.cf.btn(id,110)};
 }
+
+if(location.protocol==='file:')$('offline').hidden=true;
+function splash(){
+  if(node)return;
+  const c=$('lcd').getContext('2d');
+  c.fillStyle='#100d16';c.fillRect(0,0,240,240);
+  for(let i=0;i<37;i++){
+    const height=5+Math.abs(Math.sin(i*.52)*Math.cos(i*.147))*63;
+    c.fillStyle=['#ff99a6','#ffbe86','#deef81','#87ded9'][Math.floor(i/10)];
+    c.fillRect(11+i*6,89-height/2,3,height);
+  }
+  c.textAlign='center';c.fillStyle='#fff4df';c.font='bold 19px monospace';
+  c.fillText('CORALFLOWER',120,158);
+  c.font='12px monospace';c.fillStyle='#dfcaee';c.fillText(course?'TATER   /   C4':'FREE PLAY',120,181);
+}
+requestAnimationFrame(splash);

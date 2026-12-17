@@ -36,3 +36,34 @@ jobs:
             build/site/index.html
             build/*.png
             build/pad-entry.tcf4
+  publish:
+    needs: browser
+    if: github.repository == 'skepticz-coder/tater-coralflower-8.0.1-fm1' && github.ref == 'refs/heads/feature/coralflower-reconstruction'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Stage only the browser-tested build on gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n browser-check -D verified
+          mkdir public
+          cp verified/site/index.html public/index.html
+          cp verified/pad-entry.tcf4 public/
+          touch public/.nojekyll
+          cd public
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          gh auth setup-git
+          if git ls-remote --exit-code origin refs/heads/gh-pages; then
+            git fetch --depth=1 origin gh-pages
+            git reset --soft FETCH_HEAD
+          fi
+          git add index.html pad-entry.tcf4 .nojekyll
+          git commit -m "Publish tested web emulator from $GITHUB_SHA"
+          git push origin HEAD:gh-pages

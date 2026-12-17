@@ -26,8 +26,8 @@ for old,new in [
     ('$("start").disabled = true;', 'busy=true; $("error").textContent=""; $("start").disabled = true;'),
     ('const ctx = new AudioContext','const ctx = audio = new AudioContext'),
     ('await ctx.audioWorklet.addModule("worklet.js");','''await ctx.resume();
-      const url=URL.createObjectURL(new Blob([workletCode],{type:'text/javascript'}));
-      try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}'''),
+      const url="data:text/javascript;charset=utf-8,"+encodeURIComponent(workletCode);
+      await ctx.audioWorklet.addModule(url)'''),
     ('node.connect(ctx.destination);','''gain=ctx.createGain();gain.gain.value=+$("vol").value/100;
       node.connect(gain);gain.connect(ctx.destination);
       const current=node;

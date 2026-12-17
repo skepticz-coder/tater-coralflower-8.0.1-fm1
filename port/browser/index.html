@@ -12,7 +12,7 @@ button,select,.pick{font:600 14px system-ui;border:1px solid #544960;border-radi
 @media(max-width:810px){.layout{display:block}.monitor{display:grid;grid-template-columns:minmax(130px,40%) 1fr;gap:12px;align-items:center;margin-bottom:12px}#lcd{margin:0}button,.pick{padding:9px}main{padding:14px}#status{font-size:12px}}@media(max-width:480px){.monitor{padding:9px}#panel{min-width:530px}.scroll{overflow:auto}.instrument{width:530px}}
 </style></head>
 <body><main><header><h1>Coral<span>Flower</span> <small>× TATER / C4</small></h1>
-<div class="row"><button id="demo">Built-in lesson</button><label class="pick">Open .tcf4<input type="file" accept=".tcf4" id="pick"></label><button id="free">Free play</button></div></header>
+<div class="row"><a id="offline" href="./index.html" download="CoralFlower-TATER.html" style="font-size:13px;margin-right:6px">Save offline</a><button id="demo">Built-in lesson</button><label class="pick">Open .tcf4<input type="file" accept=".tcf4" id="pick"></label><button id="free">Free play</button></div></header>
 <div role="alert" id="error"></div>
 <div class="layout"><aside class="monitor"><canvas id="lcd" width="240" height="240" aria-label="Live FM-1 screen"></canvas><div><div class="row mono">FM-1 • 8.0.1 <span id="step"></span></div>
 <div id="title">Let the pad in</div><div id="gate"><button id="start">Start lesson</button></div>
