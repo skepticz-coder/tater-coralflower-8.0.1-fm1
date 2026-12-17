@@ -26,6 +26,7 @@ jobs:
           mkdir -p build
           python3 port/c4/pack_course.py build/pad-entry.tcf4 examples/pad-entry/01-pad.md
           emcc -O2 -w -std=gnu11 -Ifirmware/tools/emu/web/compat -Ifirmware/build/gen -Ifirmware/firmware/src -DEMU_WEB -DFELUCCA_VERSION='"CoralFlower 8.0.1"' --no-entry -sSTANDALONE_WASM -sFILESYSTEM=0 -Wl,-z,stack-size=1048576 -sINITIAL_MEMORY=33554432 -o build/coralflower.wasm port/browser/bridge.c
+          emcc -O2 -w -std=gnu11 -Ifirmware/tools/emu/web/compat -Ifirmware/build/gen -Ifirmware/firmware/src -DEMU_WEB -DFELUCCA_VERSION='"CoralFlower 8.0.1"' --no-entry -sSTANDALONE_WASM -sFILESYSTEM=0 -Wl,-z,stack-size=1048576 -sINITIAL_MEMORY=33554432 -o build/free.wasm firmware/tools/emu/web/emu_web.c
           python3 port/browser/build.py
       - run: python3 port/browser/smoke.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
