@@ -19,3 +19,8 @@ jobs:
       - run: |
           python3 -m pip install --only-binary=:all: Pillow==11.1.0 fonttools==4.66.1 numpy==2.2.6
       - run: sh examples/pad-entry/simulate.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: pad-entry-c4
+          path: build/pad-entry.tcf4
+          if-no-files-found: error

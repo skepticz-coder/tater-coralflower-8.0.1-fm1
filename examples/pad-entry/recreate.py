@@ -39,8 +39,7 @@ lines.append("""
 5. **Strip:** Fmaj7 to Cmaj7. / Keep C and E.
    - **Wait:** 2 bars
 6. **Strip:** F to C again. / Then Dm, Cmaj7, Em.
-   - **Wait:** until
-   - **Until:** song playing 1
+   - **Wait:** 5 bars
 7. **Strip:** Press [PLAY] to stop.
    - **Do:** press PLAY
    - **Until:** stopped
