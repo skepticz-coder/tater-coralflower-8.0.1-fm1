@@ -14,8 +14,8 @@ worklet=splice(worklet,'ex.web_boot();','''ex.web_boot();
           if(m.course.length>49152)throw Error("Pack too large");
           new Uint8Array(this.mem.buffer,ex.lesson_ptr(),m.course.length).set(m.course);
           if(!ex.lesson_mount(m.course.length))throw Error("C4 rejected the lesson contents");
-        }''')
-worklet=splice(worklet,'type: "frame",','type: "frame", step: ex.lesson_step ? ex.lesson_step() : 0,')
+        } else ex.free_play();''')
+worklet=splice(worklet,'type: "frame",','type: "frame", step: ex.lesson_step(),')
 emu=(web/'emu.js').read_text()
 emu=emu[:emu.index('  const getBytes =')]+(base/'controls.js').read_text()+'''
   const wasmP = Promise.resolve(decode64(embeddedWasm).buffer);
@@ -32,7 +32,7 @@ for old,new in [
       node.connect(gain);gain.connect(ctx.destination);
       const current=node;
       node.onprocessorerror=()=>{if(node===current)failed("Audio processor stopped. Restart the instrument.")};'''),
-    ('wasm: bytes.slice(0), flash, master','wasm: course?bytes.slice(0):decode64(freeWasm).buffer, flash: course?null:flash, master, course'),
+    ('wasm: bytes.slice(0), flash, master','wasm: bytes.slice(0), flash: course?null:flash, master, course'),
     ('status("Could not start: " + err.message);','failed("Could not start: " + err.message);'),
     ('if (m.fb) drawFb(m.fb);','showStep(m.step); if (m.fb) drawFb(m.fb);'),
     ('$("gate").hidden = true;', 'busy=false;$("gate").hidden = true;$("running").hidden=false;'),
@@ -41,7 +41,7 @@ for old,new in [
     ('status("The emulator failed: " + m.message);','failed("The emulator failed: " + m.message);')
 ]: emu=splice(emu,old,new)
 def embed(path):return b64encode(Path(path).read_bytes()).decode()
-data='const freeWasm="'+embed('build/free.wasm')+'",embeddedWasm="'+embed('build/coralflower.wasm')+'",embeddedLesson="'+embed('build/pad-entry.tcf4')+'",workletCode='+json.dumps(worklet)+';'
+data='const embeddedWasm="'+embed('build/coralflower.wasm')+'",embeddedLesson="'+embed('build/pad-entry.tcf4')+'",workletCode='+json.dumps(worklet)+';'
 html=(base/'index.html').read_text()
 for key,val in [('SOURCE','https://github.com/skepticz-coder/tater-coralflower-8.0.1-fm1/tree/'+os.environ.get('GITHUB_SHA','feature/coralflower-reconstruction')),('/*KEYMAP*/',(web/'keymap.js').read_text()),('/*DATA*/',data),('/*EMU*/',emu)]:
     html=splice(html,key,val)

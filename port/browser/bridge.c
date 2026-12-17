@@ -17,3 +17,11 @@ WEB_EXPORT int lesson_step(void){
     if(tcf.view==TCF_LIST) return -1;
     return tcf.view==TCF_STEP ? tcf.engine.step+1 : 0;
 }
+
+// Follow the same exit path as the native Just play option.
+WEB_EXPORT void free_play(void){
+    web_step(2000);
+    tcf_exit();
+    web_step(160);
+    while(web_avail()) web_render(web_avail()>1024?1024:web_avail());
+}
