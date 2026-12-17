@@ -38,6 +38,21 @@ with sync_playwright() as p:
         page.click('#start')
         page.wait_for_selector('#running',state='visible',timeout=10000)
         page.wait_for_timeout(540)
+        page.on('dialog',lambda d:d.accept())
+        for i in range(1,36):
+            step(str(i)+' / 35')
+            if i==1:
+                page.click('[data-c="k7"]')
+            else:
+                page.click('#assist')
+        page.wait_for_function("document.querySelector('#title').textContent.includes('Bar 3')",timeout=13000)
+        shot('arp')
+        page.evaluate('window.outputPeak=0')
+        step('LIVE',20000)
+        assert .001<page.evaluate('window.outputPeak')<1
+        page.click('#demo')
+        page.click('#start')
+        page.wait_for_timeout(650)
         shot('welcome')
         page.click('#next')
         step('LESSONS')
@@ -62,19 +77,18 @@ with sync_playwright() as p:
         key('=')
         step('DONE')
         shot('done')
-        page.on('dialog',lambda d:d.accept())
         page.click('#free')
         page.click('#start')
         page.wait_for_selector('#running',state='visible',timeout=10000)
         page.wait_for_timeout(4600)
         page.evaluate('window.outputPeak=0')
         page.locator('#panel').focus()
-        page.keyboard.down('b')
+        page.click('[data-c="k7"]')
         page.wait_for_timeout(500)
         shot('free')
         print('Free play peak', page.evaluate('window.outputPeak'),flush=True)
         assert page.evaluate('window.outputPeak')>.001
-        page.keyboard.up('b')
+
         page.set_input_files('#pick','build/pad-entry.tcf4')
         page.wait_for_function("document.querySelector('#title').textContent==='pad-entry.tcf4'")
         page.click('#start')
