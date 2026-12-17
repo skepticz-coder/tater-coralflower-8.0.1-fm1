@@ -1,0 +1,38 @@
+name: TATER web emulator
+on:
+  push:
+    branches: [feature/coralflower-reconstruction]
+    paths: ['port/browser/**', '.github/workflows/tater-web.yml','examples/pad-entry/01-pad.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.11'
+      - run: |
+          python3 -m pip install Pillow==11.1.0 fonttools==4.66.1 playwright==1.53.0
+          sudo apt-get -qq update
+          sudo apt-get -y -qq install emscripten
+      - run: |
+          python3 firmware/tools/build.py --gen-only
+          mkdir -p build
+          python3 port/c4/pack_course.py build/pad-entry.tcf4 examples/pad-entry/01-pad.md
+          emcc -O2 -w -std=gnu11 -Ifirmware/tools/emu/web/compat -Ifirmware/build/gen -Ifirmware/firmware/src -DEMU_WEB -DFELUCCA_VERSION='"CoralFlower 8.0.1"' --no-entry -sSTANDALONE_WASM -sFILESYSTEM=0 -Wl,-z,stack-size=1048576 -sINITIAL_MEMORY=33554432 -o build/coralflower.wasm port/browser/bridge.c
+          python3 port/browser/build.py
+      - run: python3 port/browser/smoke.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: browser-check
+          path: |
+            build/site/index.html
+            build/*.png
+            build/pad-entry.tcf4
