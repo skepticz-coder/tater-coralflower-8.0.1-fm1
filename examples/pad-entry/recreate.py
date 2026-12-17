@@ -2,13 +2,13 @@
 import numpy as np, wave, struct, pathlib, sys, re
 out=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'preview')
 out.mkdir(exist_ok=True,parents=True)
-bpm=68
+bpm=69
 # Changes beyond the available MIDI are an arrangement from the chart.
-patterns={'A':['C','E','C','E'],'B':['F','C','F','C','D','C','E']}
+patterns={'A':['C','E','C','E','F','C'],'B':['F','C','D','C','E','F']}
 notes={'C':'C4 E4 G4 B4','E':'B3 E4 G4 B4','F':'C4 E4 F4 A4','D':'D4 F4 A4'}
 arp={'C':'C2 G2 B2','E':'E2 G2 B2','F':'F2 A2 C3','D':'D2 F2 A2'}
 order='AB'
-lines=['# Lesson 1: Let the pad in','- **Phrase ROOTS:** F4 C4 F4 C4 D4 C4 E4','','## Backing',f'tempo {bpm}','kit Tight','swing 0','sounds VA:WARM PAD, FM6:SAW BASS, FM6:PLUCK','mix 81 56 50 0','song '+' '.join(order)]
+lines=['# Lesson 1: Let the pad in','- **Phrase ROOTS:** F4 C4 F4 C4 D4 C4 E4 F4','','## Backing',f'tempo {bpm}','kit Tight','swing 0','sounds VA:WARM PAD, FM6:SAW BASS, FM6:PLUCK','mix 59 89 50 0','song '+' '.join(order)]
 events=[]
 for key,bars in patterns.items():
     lines.append(f'pattern {key} {len(bars)}')
@@ -34,19 +34,18 @@ lines.append("""
 3. **Strip:** Count 1 and a. / C G B then E G B.
    - **Wait:** 2 bars
 4. **Strip:** Hear the pad enter. / Hold each chord.
-   - **Wait:** until
-   - **Until:** song playing 2
+   - **Wait:** 2 bars
 5. **Strip:** Fmaj7 to Cmaj7. / Keep C and E.
    - **Wait:** 2 bars
-6. **Strip:** F to C again. / Then Dm, Cmaj7, Em.
-   - **Wait:** 5 bars
+6. **Strip:** F C Dm C / then Em to Fmaj7.
+   - **Wait:** 6 bars
 7. **Strip:** Press [PLAY] to stop.
    - **Do:** press PLAY
    - **Until:** stopped
-8. **Strip:** Tap the pad roots. / F C F C D C E
+8. **Strip:** Tap the pad roots. / F C F C D C E F
    - **Lights:** ROOTS
    - **Do:** tap ROOTS
-   - **Hint:** White keys 8 5 8 5 6 5 7.
+   - **Hint:** White keys 8 5 8 5 6 5 7 8.
 9. **Card:** Try it again. / Hold for four beats.
    - **OCT+:** Finish
 
@@ -94,7 +93,7 @@ for ch,part in enumerate(['bass','chords']):
     tracks.append(chunk(b'MTrk',data+vl(total*120-last)+b'\xff/\0'))
 (out/'Pad-entry.mid').write_bytes(chunk(b'MThd',struct.pack('>HHH',1,2,480))+b''.join(tracks))
 assert not stems[1,:round(32*step*sr)].any()
-for i in range(2,11):
+for i in range(2,12):
     a,b=stems[:,round(i*16*step*sr):round((i+1)*16*step*sr)]
     assert np.linalg.norm(b)>.6*np.linalg.norm(a)
 for name,v in [('Pad-entry',stems.sum(0)),('Pad-only',stems[1,round(32*step*sr):])]:
