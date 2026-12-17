@@ -19,12 +19,11 @@ jobs:
       - run: |
           python3 -m pip install --only-binary=:all: Pillow==11.1.0 fonttools==4.66.1 numpy==2.2.6
       - run: sh examples/pad-entry/simulate.sh
+      - run: python3 examples/pad-entry/render.py
       - run: python3 examples/pad-entry/test_harmony.py
-      - run: python3 examples/pad-entry/sweep.py
-      - name: Compare optional artist preview
-        continue-on-error: true
+      - name: Compare artist preview
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          python3 -m pip install imageio-ffmpeg==0.6.0
           python3 examples/pad-entry/preview.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
