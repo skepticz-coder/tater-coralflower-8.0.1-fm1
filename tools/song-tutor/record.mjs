@@ -142,7 +142,7 @@ explainButton('OCT+','Raise octave once for the lead.');
 explainButton('OCT+','Raise octave again. The lead will sit above the chords.');
 explainButton('SEQ','Press SEQ to open metronome.');
 explainButton('SEQ','Press SEQ again to open the sequencer.');
-explainKnob(2,2,'Turn PRESETS two detents to select the Layer row of Pattern A.');
+explainKnob(1,2,'Turn ALGORITHM two detents to select the Layer row of Pattern A.');
 expectTrack(2);
 explainButton('EDIT','Press EDIT to open the Layer step editor.');
 expectTrack(2);
@@ -158,7 +158,7 @@ for(let i=0;i<motif.length;i++){
   if(i+1<motif.length){say('Turn SELECT one detent to advance the step.','e0');wait(400);turn(0,1);}
 }
 const layer=expectTrack(2);
-if((layer.match(/track:([^\\n]*)/)?.[1].match(/\d+\.\d+\(\d+\)/g)||[]).length<8)throw Error('Expected eight stored Layer steps');
+if((layer.match(/track:([^\n]*)/)?.[1].match(/\d+\.\d+\(\d+\)/g)||[]).length<8)throw Error('Expected eight stored Layer steps');
 explainButton('SAVE','Press SAVE to return to the pattern overview.');
 say('Press PLAY: listen to the complete four-bar pattern with chords, bass, drums and lead.','b'+BTN.indexOf('PLAY'));wait(800);
 const finalFrom=midi.length;peak=0;button('PLAY');wait(9200);
