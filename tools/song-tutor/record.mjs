@@ -97,7 +97,76 @@ explainButton('ARP','To return to sustained chords, open ARP again.');
 explainKnob(0,-1,'Turn SELECT back to Pattern.');
 explainKnob(3,-1,'Turn knob 1 counterclockwise once to switch ARP Off.');
 explainButton('HOME','Return HOME to finish. Practice the same four chords again.');
-say('Arrangement complete: chord progression and optional arpeggio. Original lead and drums not included.');wait(2400);
+// Layered arrangement: use real front-panel controls and recorded sequencer playback.
+// The stock Pop drum groove approximates the song. The short lead is a simplified
+// practice motif based on the intro's F#–D–B pitch contour; not a full transcription.
+// Reference: https://www.chords-and-tabs.net/song/name/m83-midnight-city-7
+function midiOn(from,ch){return midi.slice(from).filter(p=>(p&15)===9&&(p>>>24)>0&&((p>>>8)&255)===(0x90|ch)).map(p=>(p>>>16)&255);}
+function snapshot(){stdout='';ex.web_dump();console.log(stdout);return stdout;}
+function assertScreen(name){const s=snapshot();if(!new RegExp('screen '+name+'(?: |\\n)').test(s))throw Error('Expected screen '+name);return s;}
+function expectTrack(trk){const s=snapshot();if(!new RegExp('sq: pat 0 trk '+trk+' ').test(s))throw Error('Expected Pattern A track '+trk);return s;}
+say('Now record a real pattern with drums and chords.');wait(1600);
+explainButton('SEQ','Press SEQ to open the metronome.');
+explainKnob(0,1,'Turn SELECT one detent to choose the drum machine.');
+explainButton('SEQ','Press SEQ again to enter the drum machine. Use the default Pop groove.');
+const drumsOnly=midi.length;peak=0;
+explainButton('PLAY','Press PLAY to hear the stock Pop rhythm at 105 BPM.');
+wait(2320);
+const drumNotes=midiOn(drumsOnly,9);
+console.log(JSON.stringify({phase:'drum audition',drumNotes,peak}));
+if(peak<104||new Set(drumNotes).size<3)throw Error('Expected audible kick, snare and hats from drum machine');
+explainButton('PLAY','Press PLAY again to stop the drums before recording.');
+// Select the opening G chord type while still on the drum machine.
+say('Select major for the first chord, G.',control(progression[0].type));wait(800);choose(progression[0]);wait(600);
+say('Press REC. Listen to the one-bar count-in.','b'+BTN.indexOf('REC'));wait(800);
+button('REC');wait(2160);
+const takeStart=ms;
+for(let i=0;i<progression.length;i++){
+  const ch=progression[i],next=progression[i+1];
+  const end=takeStart+Math.round((i+1)*4*60000/105/10)*10;
+  say('Recording bar '+(i+1)+': '+ch.name+'.',control(ch.root));
+  sound(ch,end-ms-280,false,'recording');
+  if(next){say('Prepare '+next.name+': '+next.form+'.',control(next.type));choose(next);}
+  wait(end-ms);
+}
+say('Press REC to finish the four-bar take.','b'+BTN.indexOf('REC'));button('REC');wait(600);
+const stored=expectTrack(0);
+if(!/track:.*0\.\d+\(7\).*1\.\d+\(11\).*2\.\d+\(9\).*3\.\d+\(4\)/.test(stored))throw Error('Four-bar chord take not found on Pattern A');
+explainButton('PLAY','Press PLAY to stop the recorded pattern.');
+explainButton('HOME','Return HOME to prepare a single-note lead.');
+// Top + Lock uses a second tap of the selected type to clear it. With Quantize Off,
+// the 16 lower keys are consecutive semitones; C4 is MIDI 48 at octave 0.
+say('Tap the currently selected m7 type again to clear the chord lock.',control(progression[3].type));wait(800);tap(progression[3].type);selected=null;wait(600);
+explainKnob(3,-1,'HOME: turn knob 1 left once to set Quantize Off for chromatic single notes.');
+explainButton('OCT+','Raise octave once for the lead.');
+explainButton('OCT+','Raise octave again. The lead will sit above the chords.');
+explainButton('SEQ','Press SEQ to open metronome.');
+explainButton('SEQ','Press SEQ again to open the sequencer.');
+explainKnob(2,2,'Turn PRESETS two detents to select the Layer row of Pattern A.');
+expectTrack(2);
+explainButton('EDIT','Press EDIT to open the Layer step editor.');
+expectTrack(2);
+// Default one-bar Layer has eight eighth-note steps. Enter an original simplified
+// practice motif using chromatic roots, each with a one-step duration.
+const motif=[['B4',78],['E4',74],['B3',71],['B4',78],['B4',78],['E4',74],['B3',71],['B4',78]];
+for(let i=0;i<motif.length;i++){
+  const [physical,pitch]=motif[i],label=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][pitch%12]+(Math.floor(pitch/12)-1);
+  say('Layer step '+(i+1)+'/8: play '+label+' using physical '+physical+'.',control(physical));wait(800);
+  const from=midi.length;key(physical,true);wait(200);key(physical,false);wait(200);
+  const played=midiOn(from,2);console.log(JSON.stringify({phase:'layer entry',step:i+1,pitch,played}));
+  if(!played.includes(pitch)||played.some(n=>n!==pitch))throw Error('Layer step '+(i+1)+' wrong single note');
+  if(i+1<motif.length){say('Turn SELECT one detent to advance the step.','e0');wait(400);turn(0,1);}
+}
+const layer=expectTrack(2);
+if((layer.match(/track:([^\\n]*)/)?.[1].match(/\d+\.\d+\(\d+\)/g)||[]).length<8)throw Error('Expected eight stored Layer steps');
+explainButton('SAVE','Press SAVE to return to the pattern overview.');
+say('Press PLAY: listen to the complete four-bar pattern with chords, bass, drums and lead.','b'+BTN.indexOf('PLAY'));wait(800);
+const finalFrom=midi.length;peak=0;button('PLAY');wait(9200);
+const tracks=[0,1,2,9].map(ch=>({channel:ch+1,notes:midiOn(finalFrom,ch)}));
+console.log(JSON.stringify({phase:'layered playback',tracks,peak}));
+if(peak<104||tracks.some(t=>!t.notes.length)||![78,74,71].every(n=>tracks[2].notes.includes(n))||new Set(tracks[3].notes).size<3)throw Error('Layered playback missing one or more real sequencer parts');
+explainButton('PLAY','Stop playback. Pattern A is your layered practice arrangement.');
+say('Complete FM-1 practice pattern: chords, bass, lead motif and Pop drums.');wait(2400);
 wait((40-ms%40)%40);
 say('');fs.closeSync(video);
 if(ms%40!==0||frames!==ms/40||pcm.length!==ms/10)throw Error('Video/audio timeline mismatch');
@@ -150,7 +219,7 @@ const html='<!doctype html><meta charset="utf-8"><style>'+
 ' aside{width:320px;flex:none}aside p{font-size:17px;color:#c9c5be;margin:0 0 14px}#lcd{width:300px;height:300px;image-rendering:pixelated;border:5px solid #34383e;display:block}'+
 ' footer{height:128px;background:#222831;border-top:1px solid #414951;padding:20px 40px}footer small{font-size:15px;letter-spacing:1.5px;color:#f3c56e}#caption{font-size:29px;margin:9px 0 0;line-height:1.2}'+
 ' #cursor{position:fixed;pointer-events:none;display:none;z-index:10;width:42px;height:42px;border:3px solid #54f1d1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #1119}#cursor.pressed{background:#54f1d166;border-color:#fff}#cursor:after{content:"";position:absolute;left:29px;top:29px;width:19px;height:25px;background:#f8fffc;clip-path:polygon(0 0,100% 64%,50% 64%,40% 100%);filter:drop-shadow(1px 1px 1px black)}'+
-'</style><header><h1>Midnight City · M83 | CoralFlower FM-1</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
+'</style><header><h1>Midnight City · M83 | Layered FM-1 practice</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
 const chrome=process.env.CHROME||['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(x=>x.status===0)?.stdout.trim();
 if(!chrome)throw Error('Chrome/Chromium not found; set CHROME');
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'cf-tutor-'));
