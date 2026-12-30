@@ -133,6 +133,9 @@ say('Press REC to finish the four-bar take.','b'+BTN.indexOf('REC'));button('REC
 const stored=expectTrack(0);
 if(!/track:.*0\.\d+\(7\).*1\.\d+\(11\).*2\.\d+\(9\).*3\.\d+\(4\)/.test(stored))throw Error('Four-bar chord take not found on Pattern A');
 explainButton('PLAY','Press PLAY to stop the recorded pattern.');
+explainButton('SAVE','Return to the sequencer overview.');
+assertScreen('SEQUENCER');
+explainKnob(5,-1,'Turn knob 3 left to fix the pattern key before changing keyboard settings.');
 explainButton('HOME','Return HOME to prepare a single-note lead.');
 // Top + Lock uses a second tap of the selected type to clear it. With Quantize Off,
 // the 16 lower keys are consecutive semitones; C4 is MIDI 48 at octave 0.
@@ -164,6 +167,11 @@ say('Press PLAY: listen to the complete four-bar pattern with chords, bass, drum
 const finalFrom=midi.length;peak=0;button('PLAY');wait(9200);
 const tracks=[0,1,2,9].map(ch=>({channel:ch+1,notes:midiOn(finalFrom,ch)}));
 console.log(JSON.stringify({phase:'layered playback',tracks,peak}));
+const expectedBass=[7,11,9,4];
+const expectedVoice=progression.flatMap(ch=>ch.pcs.slice().sort((a,b)=>a-b));
+const actualVoice=tracks[0].notes.slice(0,expectedVoice.length).map(n=>n%12);
+let offset=0;for(const ch of progression){const want=ch.pcs.slice().sort((a,b)=>a-b);const got=actualVoice.slice(offset,offset+want.length).sort((a,b)=>a-b);if(JSON.stringify(got)!==JSON.stringify(want))throw Error('Final playback wrong chord '+ch.name+': '+got);offset+=want.length;}
+if(JSON.stringify(tracks[1].notes.slice(0,4).map(n=>n%12))!==JSON.stringify(expectedBass))throw Error('Final playback wrong bass progression');
 if(peak<104||tracks.some(t=>!t.notes.length)||![78,74,71].every(n=>tracks[2].notes.includes(n))||new Set(tracks[3].notes).size<3)throw Error('Layered playback missing one or more real sequencer parts');
 explainButton('PLAY','Stop playback. Pattern A is your layered practice arrangement.');
 say('Complete FM-1 practice pattern: chords, bass, lead motif and Pop drums.');wait(2400);
