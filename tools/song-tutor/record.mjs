@@ -25,25 +25,80 @@ function key(n,down){if(!(n in notes))throw Error('Unknown note '+n);keys=down?k
 function tap(n){key(n,true);wait(120);key(n,false);wait(120);}
 function button(name){const i=BTN.indexOf(name);if(i<0)throw Error('Unknown button '+name);buttons|=1<<i;ex.web_buttons(buttons>>>0);wait(120);buttons&=~(1<<i);ex.web_buttons(buttons>>>0);wait(120);}
 function dump(){stdout='';ex.web_dump();console.log(stdout);}
-function playChord(expected,label){
-  const from=midi.length;peak=0;
-  key('C4',true);wait(2400);
-  const sounded=peak;
-  const on=midi.slice(from).filter(p=>(p&15)===9&&((p>>>8)&255)===0x90&&(p>>>24)>0).map(p=>(p>>>16)&255);
-  console.log(JSON.stringify({label,peak:sounded,noteOns:on,master:ex.web_master_get(),deviceMs:ex.web_ms()}));
-  dump();
-  key('C4',false);wait(1600);
-  if(sounded<104||!expected.every(n=>on.includes(n)))throw Error(label+': expected audible chord and notes '+expected.join(' '));
+// Midnight City (M83) harmonic practice arrangement, not a transcription of the lead.
+// Harmonic reference: https://www.hooktheory.com/theorytab/view/m83/midnight-city
+// G, Bm, A, Em7 at 105 BPM, simplified to one bar per chord.
+const progression=[
+  {name:'G',root:'G4',type:'C#5',form:'M',pcs:[7,11,2]},
+  {name:'Bm',root:'B4',type:'D#5',form:'m',pcs:[11,2,6]},
+  {name:'A',root:'A4',type:'C#5',form:'M',pcs:[9,1,4]},
+  {name:'Em7',root:'E4',type:'G#4',form:'m7',pcs:[4,7,11,2]}
+];
+let selected=null;
+const control=n=>'k'+notes[n];
+function choose(ch){
+  if(selected!==ch.type){tap(ch.type);selected=ch.type;}
 }
-say('CoralFlower with TATER: wait for the welcome screen.');wait(2000);
-say('Press OCT- once to exit the lesson menu and return to the instrument.','b'+BTN.indexOf('OCT-'));wait(800);button('OCT-');wait(4960);
-dump();
-say('Select major: tap the C#5 chord-type key.','k'+notes['C#5']);wait(800);tap('C#5');wait(800);
-say('Hold C4 to hear the major chord: C, E, G.','k'+notes.C4);wait(800);playChord([48,52,55],'C major');
-say('Select major seventh: tap G#3.','k'+notes['G#3']);wait(800);tap('G#3');wait(800);
-say('Hold C4 again: C, E, G, B. Listen to the changed harmony.','k'+notes.C4);wait(800);playChord([48,52,55,59],'C major seventh');
-say('On HOME, turn knob 4 clockwise two detents to increase glide.','e6');wait(800);ex.web_enc(6,1);angles[6]+=Math.PI/12;wait(400);ex.web_enc(6,1);angles[6]+=Math.PI/12;wait(1600);dump();
-say('Try the two chord types yourself. The video uses real firmware audio.');wait(1600);
+function checkChord(ch,from,sounded,arp,phase){
+  const on=midi.slice(from).filter(p=>(p&15)===9&&(p>>>24)>0);
+  const voice=on.filter(p=>((p>>>8)&255)===0x90).map(p=>(p>>>16)&255);
+  const bass=on.filter(p=>((p>>>8)&255)===0x91).map(p=>(p>>>16)&255);
+  const pcs=[...new Set(voice.map(n=>n%12))].sort((a,b)=>a-b);
+  const wanted=[...ch.pcs].sort((a,b)=>a-b);
+  console.log(JSON.stringify({phase,chord:ch.name,arp,peak:sounded,voice,bass,pcs,deviceMs:ex.web_ms()}));
+  if(sounded<104||JSON.stringify(pcs)!==JSON.stringify(wanted)||!bass.some(n=>n%12===ch.pcs[0])||(arp&&voice.length<6))
+    throw Error(phase+' '+ch.name+': expected audible '+(arp?'arpeggiated ':'')+'chord and bass, pitch classes '+wanted.join(','));
+}
+function sound(ch,duration,arp,phase){
+  const from=midi.length;peak=0;
+  key(ch.root,true);wait(duration);
+  const sounded=peak;
+  key(ch.root,false);wait(40);
+  checkChord(ch,from,sounded,arp,phase);
+}
+function turn(role,n){ex.web_enc(role,n);angles[role]+=n*Math.PI/12;wait(200);}
+function explainButton(name,caption){say(caption,'b'+BTN.indexOf(name));wait(800);button(name);wait(800);}
+function explainKnob(role,n,caption){say(caption,'e'+role);wait(800);for(let i=0;i<Math.abs(n);i++)turn(role,Math.sign(n));wait(600);}
+say('Midnight City / M83. Learn the main four-chord harmony on CoralFlower.');wait(2800);
+explainButton('OCT-','Starting with fresh default settings: press OCT- to leave TATER.');
+wait(3600);dump();
+for(const ch of progression){
+  say(ch.name+': choose the '+ch.form+' chord type using '+ch.type+' (upper row).',control(ch.type));wait(1000);choose(ch);wait(600);
+  say(ch.name+': hold '+ch.root+' on the lower row. Listen to the chord and bass.',control(ch.root));wait(800);
+  sound(ch,1600,false,'walkthrough');wait(600);
+}
+// Timed loop: quarter-note tempo 105, four beats per chord.
+// Round cumulative bar boundaries to 10ms, not each bar independently.
+// Leave 280ms at the end of each bar to select the next chord with all roots released.
+function timedPass(arp){
+  say((arp?'Arpeggio':'Chord')+' practice: 105 BPM, four beats per chord.');wait(1600);
+  const first=progression[0];say('Get ready: select '+first.form+' for '+first.name+'.',control(first.type));wait(800);choose(first);wait(800);
+  const loopStart=ms;
+  for(let i=0;i<progression.length;i++){
+    const ch=progression[i],next=progression[(i+1)%progression.length];
+    const end=loopStart+Math.round((i+1)*4*60000/105/10)*10;
+    say((i+1)+'/4 | '+ch.name+' | hold '+ch.root+' for most of the bar.',control(ch.root));
+    sound(ch,end-ms-280,arp,arp?'arp pass':'chord pass');
+    say('Prepare '+next.name+': '+next.form+' ('+next.type+').',control(next.type));
+    choose(next);
+    if(ms>end)throw Error('Missed bar boundary');
+    wait(end-ms);
+  }
+  console.log(JSON.stringify({phase:arp?'arp pass':'chord pass',bpm:105,bars:4,elapsedMs:ms-loopStart}));
+}
+timedPass(false);
+explainButton('ARP','Variation: open ARP. Default Pattern page has Up, one octave, 1/8.');
+explainKnob(3,1,'Turn knob 1 clockwise once to switch the arpeggiator On.');
+explainKnob(0,1,'Turn SELECT one detent to the Feel page.');
+explainKnob(3,5,'Set TEMPO to 105: turn knob 1 clockwise five detents from 100.');
+explainButton('HOME','Return HOME. The ascending eighth-note arpeggiator stays on.');
+dump();timedPass(true);
+explainButton('ARP','To return to sustained chords, open ARP again.');
+explainKnob(0,-1,'Turn SELECT back to Pattern.');
+explainKnob(3,-1,'Turn knob 1 counterclockwise once to switch ARP Off.');
+explainButton('HOME','Return HOME to finish. Practice the same four chords again.');
+say('Arrangement complete: chord progression and optional arpeggio. Original lead and drums not included.');wait(2400);
+wait((40-ms%40)%40);
 say('');fs.closeSync(video);
 if(ms%40!==0||frames!==ms/40||pcm.length!==ms/10)throw Error('Video/audio timeline mismatch');
 fs.writeFileSync(path.join(out,'audio.pcm'),Buffer.concat(pcm));
@@ -78,7 +133,7 @@ const hook=String.raw`
     if(window.lastTarget!==s.target){
       window.cursorFrom=window.cursorAt||[x,y];window.cursorStart=s.ms;window.lastTarget=s.target;
     }
-    const p=Math.min(1,(s.ms-window.cursorStart)/600),e=p*p*(3-2*p);
+    const p=Math.min(1,(s.ms-window.cursorStart)/160),e=p*p*(3-2*p);
     const pos=[window.cursorFrom[0]+(x-window.cursorFrom[0])*e,window.cursorFrom[1]+(y-window.cursorFrom[1])*e];
     window.cursorAt=pos;
     marker.style.display='block';marker.style.left=pos[0]+'px';marker.style.top=pos[1]+'px';
@@ -95,7 +150,7 @@ const html='<!doctype html><meta charset="utf-8"><style>'+
 ' aside{width:320px;flex:none}aside p{font-size:17px;color:#c9c5be;margin:0 0 14px}#lcd{width:300px;height:300px;image-rendering:pixelated;border:5px solid #34383e;display:block}'+
 ' footer{height:128px;background:#222831;border-top:1px solid #414951;padding:20px 40px}footer small{font-size:15px;letter-spacing:1.5px;color:#f3c56e}#caption{font-size:29px;margin:9px 0 0;line-height:1.2}'+
 ' #cursor{position:fixed;pointer-events:none;display:none;z-index:10;width:42px;height:42px;border:3px solid #54f1d1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #1119}#cursor.pressed{background:#54f1d166;border-color:#fff}#cursor:after{content:"";position:absolute;left:29px;top:29px;width:19px;height:25px;background:#f8fffc;clip-path:polygon(0 0,100% 64%,50% 64%,40% 100%);filter:drop-shadow(1px 1px 1px black)}'+
-'</style><header><h1>CoralFlower · FM-1 chord tutorial</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
+'</style><header><h1>Midnight City · M83 | CoralFlower FM-1</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
 const chrome=process.env.CHROME||['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(x=>x.status===0)?.stdout.trim();
 if(!chrome)throw Error('Chrome/Chromium not found; set CHROME');
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'cf-tutor-'));
