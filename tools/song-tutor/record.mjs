@@ -27,13 +27,14 @@ function button(name){const i=BTN.indexOf(name);if(i<0)throw Error('Unknown butt
 function dump(){stdout='';ex.web_dump();console.log(stdout);}
 // Midnight City (M83) harmonic practice arrangement, not a transcription of the lead.
 // Harmonic reference: https://www.hooktheory.com/theorytab/view/m83/midnight-city
-// G, Bm, A, Em7 at 105 BPM, simplified to one bar per chord.
+// Original exercise: Em7, G, Bm, A at 105 BPM; not the reference song's arrangement.
 const progression=[
   {name:'G',root:'G4',type:'C#5',form:'M',pcs:[7,11,2]},
   {name:'Bm',root:'B4',type:'D#5',form:'m',pcs:[11,2,6]},
   {name:'A',root:'A4',type:'C#5',form:'M',pcs:[9,1,4]},
   {name:'Em7',root:'E4',type:'G#4',form:'m7',pcs:[4,7,11,2]}
 ];
+progression.unshift(progression.pop());
 let selected=null;
 const control=n=>'k'+notes[n];
 function choose(ch){
@@ -59,9 +60,15 @@ function sound(ch,duration,arp,phase){
 function turn(role,n){ex.web_enc(role,n);angles[role]+=n*Math.PI/12;wait(200);}
 function explainButton(name,caption){say(caption,'b'+BTN.indexOf(name));wait(800);button(name);wait(800);}
 function explainKnob(role,n,caption){say(caption,'e'+role);wait(800);for(let i=0;i<Math.abs(n);i++)turn(role,Math.sign(n));wait(600);}
-say('Midnight City / M83. Learn the main four-chord harmony on CoralFlower.');wait(2800);
+say('Original synth-pop exercise on CoralFlower. Not a Midnight City transcription.');wait(2800);
 explainButton('OCT-','Starting with fresh default settings: press OCT- to leave TATER.');
 wait(3600);dump();
+say('Reference harmony: in B minor, G is VI, Bm is i, A is VII, Em7 is iv7.');wait(4000);
+say('For the actual melody, use licensed sheet music linked in the lesson notes.');wait(3000);
+explainKnob(2,6,'Sound setup: PRESETS six detents from FM ORGAN to FM STRINGS.');
+explainKnob(0,1,'SELECT one detent from VA DEEP SUB to VA PUNCH BASS.');
+const setup=snapshot();if(!/sounds: chord STRINGS \(FM\) bass PUNCH BASS \(VA\)/.test(setup))throw Error('Sound setup preset mismatch');
+console.log(JSON.stringify({phase:'sound setup',chord:'FM STRINGS',bass:'VA PUNCH BASS'}));
 for(const ch of progression){
   say(ch.name+': choose the '+ch.form+' chord type using '+ch.type+' (upper row).',control(ch.type));wait(1000);choose(ch);wait(600);
   say(ch.name+': hold '+ch.root+' on the lower row. Listen to the chord and bass.',control(ch.root));wait(800);
@@ -98,9 +105,7 @@ explainKnob(0,-1,'Turn SELECT back to Pattern.');
 explainKnob(3,-1,'Turn knob 1 counterclockwise once to switch ARP Off.');
 explainButton('HOME','Return HOME to finish. Practice the same four chords again.');
 // Layered arrangement: use real front-panel controls and recorded sequencer playback.
-// The stock Pop drum groove approximates the song. The short lead is a simplified
-// practice motif based on the intro's F#–D–B pitch contour; not a full transcription.
-// Reference: https://www.chords-and-tabs.net/song/name/m83-midnight-city-7
+// Stock Pop drums and original lead exercise; no reference melody transcription.
 function midiOn(from,ch){return midi.slice(from).filter(p=>(p&15)===9&&(p>>>24)>0&&((p>>>8)&255)===(0x90|ch)).map(p=>(p>>>16)&255);}
 function snapshot(){stdout='';ex.web_dump();console.log(stdout);return stdout;}
 function assertScreen(name){const s=snapshot();if(!new RegExp('screen '+name+'(?: |\\n)').test(s))throw Error('Expected screen '+name);return s;}
@@ -117,7 +122,7 @@ console.log(JSON.stringify({phase:'drum audition',drumNotes,peak}));
 if(peak<104||new Set(drumNotes).size<3)throw Error('Expected audible kick, snare and hats from drum machine');
 explainButton('PLAY','Press PLAY again to stop the drums before recording.');
 // Select the opening G chord type while still on the drum machine.
-say('Select major for the first chord, G.',control(progression[0].type));wait(800);choose(progression[0]);wait(600);
+say('Select minor seventh for the first exercise chord, Em7.',control(progression[0].type));wait(800);choose(progression[0]);wait(600);
 say('Press REC. Listen to the one-bar count-in.','b'+BTN.indexOf('REC'));wait(800);
 button('REC');wait(2160);
 const takeStart=ms;
@@ -131,7 +136,7 @@ for(let i=0;i<progression.length;i++){
 }
 say('Press REC to finish the four-bar take.','b'+BTN.indexOf('REC'));button('REC');wait(600);
 const stored=expectTrack(0);
-if(!/track:.*0\.\d+\(7\).*1\.\d+\(11\).*2\.\d+\(9\).*3\.\d+\(4\)/.test(stored))throw Error('Four-bar chord take not found on Pattern A');
+if(!/track:.*0\.\d+\(4\).*1\.\d+\(7\).*2\.\d+\(11\).*3\.\d+\(9\)/.test(stored))throw Error('Four-bar chord take not found on Pattern A');
 explainButton('PLAY','Press PLAY to stop the recorded pattern.');
 explainButton('SAVE','Return to the sequencer overview.');
 assertScreen('SEQUENCER');
@@ -139,7 +144,7 @@ explainKnob(5,-1,'Turn knob 3 left to fix the pattern key before changing keyboa
 explainButton('HOME','Return HOME to prepare a single-note lead.');
 // Top + Lock uses a second tap of the selected type to clear it. With Quantize Off,
 // the 16 lower keys are consecutive semitones; C4 is MIDI 48 at octave 0.
-say('Tap the currently selected m7 type again to clear the chord lock.',control(progression[3].type));wait(800);tap(progression[3].type);selected=null;wait(600);
+say('Tap the currently selected major type again to clear the chord lock.',control(progression[3].type));wait(800);tap(progression[3].type);selected=null;wait(600);
 explainKnob(3,-1,'HOME: turn knob 1 left once to set Quantize Off for chromatic single notes.');
 explainButton('OCT+','Raise octave once for the lead.');
 explainButton('OCT+','Raise octave again. The lead will sit above the chords.');
@@ -151,7 +156,7 @@ explainButton('EDIT','Press EDIT to open the Layer step editor.');
 expectTrack(2);
 // Default one-bar Layer has eight eighth-note steps. Enter an original simplified
 // practice motif using chromatic roots, each with a one-step duration.
-const motif=[['B4',78],['E4',74],['B3',71],['B4',78],['B4',78],['E4',74],['B3',71],['B4',78]];
+const motif=[['B3',71],['E4',74],['B4',78],['E4',74],['E4',74],['B3',71],['B3',71],['E4',74]];
 for(let i=0;i<motif.length;i++){
   const [physical,pitch]=motif[i],label=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][pitch%12]+(Math.floor(pitch/12)-1);
   say('Layer step '+(i+1)+'/8: play '+label+' using physical '+physical+'.',control(physical));wait(800);
@@ -164,10 +169,10 @@ const layer=expectTrack(2);
 if((layer.match(/track:([^\n]*)/)?.[1].match(/\d+\.\d+\(\d+\)/g)||[]).length<8)throw Error('Expected eight stored Layer steps');
 explainButton('SAVE','Press SAVE to return to the pattern overview.');
 say('Press PLAY: listen to the complete four-bar pattern with chords, bass, drums and lead.','b'+BTN.indexOf('PLAY'));wait(800);
-const finalFrom=midi.length;peak=0;button('PLAY');wait(9200);
+const finalFrom=midi.length;peak=0;button('PLAY');wait(36600);
 const tracks=[0,1,2,9].map(ch=>({channel:ch+1,notes:midiOn(finalFrom,ch)}));
 console.log(JSON.stringify({phase:'layered playback',tracks,peak}));
-const expectedBass=[7,11,9,4];
+const expectedBass=progression.map(ch=>ch.pcs[0]);
 const expectedVoice=progression.flatMap(ch=>ch.pcs.slice().sort((a,b)=>a-b));
 const actualVoice=tracks[0].notes.slice(0,expectedVoice.length).map(n=>n%12);
 let offset=0;for(const ch of progression){const want=ch.pcs.slice().sort((a,b)=>a-b);const got=actualVoice.slice(offset,offset+want.length).sort((a,b)=>a-b);if(JSON.stringify(got)!==JSON.stringify(want))throw Error('Final playback wrong chord '+ch.name+': '+got);offset+=want.length;}
@@ -180,6 +185,7 @@ say('');fs.closeSync(video);
 if(ms%40!==0||frames!==ms/40||pcm.length!==ms/10)throw Error('Video/audio timeline mismatch');
 fs.writeFileSync(path.join(out,'audio.pcm'),Buffer.concat(pcm));
 const stamp=t=>new Date(t).toISOString().slice(11,23).replace('.',',');
+fs.writeFileSync(path.join(out,'lesson-notes.txt'),'Original FM-1 exercise, not a transcription. Reference sheet music: https://www.sheetmusicplus.com/en/product/midnight-city-23592649.html\n');
 fs.writeFileSync(path.join(out,'captions.srt'),cues.map(([a,b,s],i)=>[i+1,stamp(a)+' --> '+stamp(b),s,''].join('\n')).join('\n'));
 // Render the original browser panel code with snapshots from the same WASM run.
 // No live worklet, synthesized replacement sound or independently ticking UI.
@@ -227,7 +233,7 @@ const html='<!doctype html><meta charset="utf-8"><style>'+
 ' aside{width:320px;flex:none}aside p{font-size:17px;color:#c9c5be;margin:0 0 14px}#lcd{width:300px;height:300px;image-rendering:pixelated;border:5px solid #34383e;display:block}'+
 ' footer{height:128px;background:#222831;border-top:1px solid #414951;padding:20px 40px}footer small{font-size:15px;letter-spacing:1.5px;color:#f3c56e}#caption{font-size:29px;margin:9px 0 0;line-height:1.2}'+
 ' #cursor{position:fixed;pointer-events:none;display:none;z-index:10;width:42px;height:42px;border:3px solid #54f1d1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #1119}#cursor.pressed{background:#54f1d166;border-color:#fff}#cursor:after{content:"";position:absolute;left:29px;top:29px;width:19px;height:25px;background:#f8fffc;clip-path:polygon(0 0,100% 64%,50% 64%,40% 100%);filter:drop-shadow(1px 1px 1px black)}'+
-'</style><header><h1>Midnight City · M83 | Layered FM-1 practice</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
+'</style><header><h1>Original synth-pop exercise | CoralFlower FM-1</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
 const chrome=process.env.CHROME||['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(x=>x.status===0)?.stdout.trim();
 if(!chrome)throw Error('Chrome/Chromium not found; set CHROME');
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'cf-tutor-'));
