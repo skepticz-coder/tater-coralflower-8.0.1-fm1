@@ -1,0 +1,9 @@
+# Song tutor teaching standard
+
+- Default to **Side**, not Side Lock: leftmost seven keys are momentary chord modifiers, right-hand keys are piano roots. Explicitly demonstrate ALGORITHM → Side; do not change firmware defaults. Use Quantize Off unless the arrangement specifically needs scale snapping. Verify MIDI pitches and chord qualities, including combined modifiers.
+- Chord captions: use the sounding chord name (G, Bm, Em7). Lead captions: actual sounding note and octave (F#5). Highlight actual physical keys, including every held modifier. Do not duplicate physical position labels in captions.
+- Show target values, not encoder detents. Teach only features used in the final arrangement. No ARP chapter for non-ARP lessons; set tempo at the metronome.
+- One slow practice pass at most; persistent progression and rhythm grid with note attacks, holds, rests. Record backing and play melody live with REC off. Verify stored backing and empty Layer.
+- Choose drum groove per arrangement, not automatically Pop. Inspect the score/reference and stock groove's kick, snare/clap, hats and swing; document the selection and distinguish approximation from exact transcription. Test audible playback. If no suitable groove, use a custom pattern or omit drums rather than misrepresent.
+- Candidate groove review (not verified): Midnight City: Pop straight backbeat; After Dark: compare Pop and Halftime at the lesson tempo; On Melancholy Hill: compare Pop and HipHop (prefer straight feel, avoid unintended swing); Veridis Quo: House four-on-floor; Levitating: compare House and Funk with swing adjusted to score; Blinding Lights: compare Pop and House for the driving synth-pop rhythm. Select after musical review, not by genre label alone.
+- Preserve accepted videos until revised versions pass CI and visual review. TATER conversion follows acceptance; learner-driven controls should advance only on correct action where supported.
