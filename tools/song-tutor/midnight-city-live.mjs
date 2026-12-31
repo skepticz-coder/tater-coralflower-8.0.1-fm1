@@ -172,6 +172,7 @@ explainButton('SEQ','Press SEQ to open metronome.');
 explainButton('SEQ','Press SEQ again to open the sequencer.');
 explainKnob(1,2,'ALGORITHM → Pattern A / Layer.');
 expectTrack(2);
+explainKnob(2,1,'PRESETS → VA SOFT LEAD (pin the Layer sound).');
 // Keep Layer empty; use actual live key input, not step entry.
 const liveKeys={78:'B4',74:'E4',71:'B3'};
 const label={78:'F#5',74:'D5',71:'B4'};
