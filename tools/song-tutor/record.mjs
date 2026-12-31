@@ -69,6 +69,20 @@ explainKnob(2,6,'Sound setup: PRESETS six detents from FM ORGAN to FM STRINGS.')
 explainKnob(0,1,'SELECT one detent from VA DEEP SUB to VA PUNCH BASS.');
 const setup=snapshot();if(!/sounds: chord STRINGS \(FM\) bass PUNCH BASS \(VA\)/.test(setup))throw Error('Sound setup preset mismatch');
 console.log(JSON.stringify({phase:'sound setup',chord:'FM STRINGS',bass:'VA PUNCH BASS'}));
+// Show the before/after of a restrained hall adjustment using the actual FX page.
+// Factory chain: Filter, Distortion, Chorus, Phaser, Delay, Reverb.
+choose(progression[0]);
+say('Preview the chord and bass with factory effects.',control(progression[0].root));wait(800);
+sound(progression[0],1800,false,'factory FX preview');wait(1000);
+explainButton('FX','Open FX. The factory chain starts at Filter.');
+explainKnob(0,5,'Turn SELECT five detents to the Hall reverb at the end of the chain.');
+explainKnob(5,8,'Hall DECAY: knob 3, increase 40% to 48%.');
+explainKnob(6,7,'Hall MIX: knob 4, increase 5% to 12%.');
+snapshot();
+explainButton('HOME','Return HOME. Keep the stock short delay for a little movement.');
+say('Preview the same chord with the longer Hall tail.',control(progression[0].root));wait(800);
+sound(progression[0],1800,false,'adjusted FX preview');wait(1400);
+
 for(const ch of progression){
   say(ch.name+': choose the '+ch.form+' chord type using '+ch.type+' (upper row).',control(ch.type));wait(1000);choose(ch);wait(600);
   say(ch.name+': hold '+ch.root+' on the lower row. Listen to the chord and bass.',control(ch.root));wait(800);
@@ -154,6 +168,10 @@ explainKnob(1,2,'Turn ALGORITHM two detents to select the Layer row of Pattern A
 expectTrack(2);
 explainButton('EDIT','Press EDIT to open the Layer step editor.');
 expectTrack(2);
+say('Lead sound: the factory Layer uses VA SOFT LEAD. PRESETS changes only the selected Layer track.');wait(2400);
+explainKnob(2,1,'Turn PRESETS right once to see the next Layer sound.');
+explainKnob(2,-1,'Turn PRESETS left once to return to the original lead. Check the Layer sound label.');
+expectTrack(2);
 // Default one-bar Layer has eight eighth-note steps. Enter an original simplified
 // practice motif using chromatic roots, each with a one-step duration.
 const motif=[['B3',71],['E4',74],['B4',78],['E4',74],['E4',74],['B3',71],['B3',71],['E4',74]];
@@ -185,7 +203,7 @@ say('');fs.closeSync(video);
 if(ms%40!==0||frames!==ms/40||pcm.length!==ms/10)throw Error('Video/audio timeline mismatch');
 fs.writeFileSync(path.join(out,'audio.pcm'),Buffer.concat(pcm));
 const stamp=t=>new Date(t).toISOString().slice(11,23).replace('.',',');
-fs.writeFileSync(path.join(out,'lesson-notes.txt'),'Original FM-1 exercise, not a transcription. Reference sheet music: https://www.sheetmusicplus.com/en/product/midnight-city-23592649.html\n');
+fs.writeFileSync(path.join(out,'lesson-notes.txt'),'Original FM-1 exercise, not a transcription. Sound setup: FM STRINGS, VA PUNCH BASS, factory VA SOFT LEAD on Layer. Hall reverb decay 48%, mix 12%, factory short delay retained. Reference sheet music: https://www.sheetmusicplus.com/en/product/midnight-city-23592649.html\n');
 fs.writeFileSync(path.join(out,'captions.srt'),cues.map(([a,b,s],i)=>[i+1,stamp(a)+' --> '+stamp(b),s,''].join('\n')).join('\n'));
 // Render the original browser panel code with snapshots from the same WASM run.
 // No live worklet, synthesized replacement sound or independently ticking UI.
