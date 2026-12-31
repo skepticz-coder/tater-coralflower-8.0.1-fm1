@@ -34,7 +34,7 @@ const progression=[
   {name:'A',root:'A4',type:'C#5',form:'M',pcs:[9,1,4]},
   {name:'Em7',root:'E4',type:'G#4',form:'m7',pcs:[4,7,11,2]}
 ];
-progression.unshift(progression.pop());
+// Four-bar accompaniment in the supplied score order.
 let selected=null;
 const control=n=>'k'+notes[n];
 function choose(ch){
@@ -60,11 +60,11 @@ function sound(ch,duration,arp,phase){
 function turn(role,n){ex.web_enc(role,n);angles[role]+=n*Math.PI/12;wait(200);}
 function explainButton(name,caption){say(caption,'b'+BTN.indexOf(name));wait(800);button(name);wait(800);}
 function explainKnob(role,n,caption){say(caption,'e'+role);wait(800);for(let i=0;i<Math.abs(n);i++)turn(role,Math.sign(n));wait(600);}
-say('Original synth-pop exercise on CoralFlower. Not a Midnight City transcription.');wait(2800);
+say('Midnight City: four-bar adaptation of the supplied score. Accompaniment and drums simplified.');wait(2800);
 explainButton('OCT-','Starting with fresh default settings: press OCT- to leave TATER.');
 wait(3600);dump();
 say('Reference harmony: in B minor, G is VI, Bm is i, A is VII, Em7 is iv7.');wait(4000);
-say('For the actual melody, use licensed sheet music linked in the lesson notes.');wait(3000);
+say('The lead enters after beat one. Follow the supplied score rhythm.');wait(3000);
 explainKnob(2,6,'Sound setup: PRESETS six detents from FM ORGAN to FM STRINGS.');
 explainKnob(0,1,'SELECT one detent from VA DEEP SUB to VA PUNCH BASS.');
 const setup=snapshot();if(!/sounds: chord STRINGS \(FM\) bass PUNCH BASS \(VA\)/.test(setup))throw Error('Sound setup preset mismatch');
@@ -136,7 +136,7 @@ console.log(JSON.stringify({phase:'drum audition',drumNotes,peak}));
 if(peak<104||new Set(drumNotes).size<3)throw Error('Expected audible kick, snare and hats from drum machine');
 explainButton('PLAY','Press PLAY again to stop the drums before recording.');
 // Select the opening G chord type while still on the drum machine.
-say('Select minor seventh for the first exercise chord, Em7.',control(progression[0].type));wait(800);choose(progression[0]);wait(600);
+say('Select major for the opening G chord.',control(progression[0].type));wait(800);choose(progression[0]);wait(600);
 say('Press REC. Listen to the one-bar count-in.','b'+BTN.indexOf('REC'));wait(800);
 button('REC');wait(2160);
 const takeStart=ms;
@@ -150,7 +150,7 @@ for(let i=0;i<progression.length;i++){
 }
 say('Press REC to finish the four-bar take.','b'+BTN.indexOf('REC'));button('REC');wait(600);
 const stored=expectTrack(0);
-if(!/track:.*0\.\d+\(4\).*1\.\d+\(7\).*2\.\d+\(11\).*3\.\d+\(9\)/.test(stored))throw Error('Four-bar chord take not found on Pattern A');
+if(!/track:.*0\.\d+\(7\).*1\.\d+\(11\).*2\.\d+\(9\).*3\.\d+\(4\)/.test(stored))throw Error('Four-bar chord take not found on Pattern A');
 explainButton('PLAY','Press PLAY to stop the recorded pattern.');
 explainButton('SAVE','Return to the sequencer overview.');
 assertScreen('SEQUENCER');
@@ -158,7 +158,7 @@ explainKnob(5,-1,'Turn knob 3 left to fix the pattern key before changing keyboa
 explainButton('HOME','Return HOME to prepare a single-note lead.');
 // Top + Lock uses a second tap of the selected type to clear it. With Quantize Off,
 // the 16 lower keys are consecutive semitones; C4 is MIDI 48 at octave 0.
-say('Tap the currently selected major type again to clear the chord lock.',control(progression[3].type));wait(800);tap(progression[3].type);selected=null;wait(600);
+say('Tap the currently selected minor seventh type again to clear the chord lock.',control(progression[3].type));wait(800);tap(progression[3].type);selected=null;wait(600);
 explainKnob(3,-1,'HOME: turn knob 1 left once to set Quantize Off for chromatic single notes.');
 explainButton('OCT+','Raise octave once for the lead.');
 explainButton('OCT+','Raise octave again. The lead will sit above the chords.');
@@ -172,19 +172,29 @@ say('Lead sound: the factory Layer uses VA SOFT LEAD. PRESETS changes only the s
 explainKnob(2,1,'Turn PRESETS right once to see the next Layer sound.');
 explainKnob(2,-1,'Turn PRESETS left once to return to the original lead. Check the Layer sound label.');
 expectTrack(2);
-// Default one-bar Layer has eight eighth-note steps. Enter an original simplified
-// practice motif using chromatic roots, each with a one-step duration.
-const motif=[['B3',71],['E4',74],['B4',78],['E4',74],['E4',74],['B3',71],['B3',71],['E4',74]];
-for(let i=0;i<motif.length;i++){
-  const [physical,pitch]=motif[i],label=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][pitch%12]+(Math.floor(pitch/12)-1);
-  say('Layer step '+(i+1)+'/8: play '+label+' using physical '+physical+'.',control(physical));wait(800);
-  const from=midi.length;key(physical,true);wait(200);key(physical,false);wait(200);
-  const played=midiOn(from,2);console.log(JSON.stringify({phase:'layer entry',step:i+1,pitch,played}));
-  if(!played.includes(pitch)||played.some(n=>n!==pitch))throw Error('Layer step '+(i+1)+' wrong single note');
-  if(i+1<motif.length){say('Turn SELECT one detent to advance the step.','e0');wait(400);turn(0,1);}
+// Four bars of the supplied score, with a 16-step grid per bar.
+explainKnob(5,3,'Layer BARS: increase from one to four.');
+const expectedLead=[];
+let length=1;
+for(let bar=0;bar<4;bar++){
+  explainKnob(4,2,'Bar '+(bar+1)+': STEPS from 8 to 16 (sixteenths).');
+  say('Beat one is silent. Advance four sixteenth steps.','e0');wait(800);
+  for(let j=0;j<4;j++)turn(0,1);
+  const events=[[4,'B4',78,3],[7,'E4',74,3],[10,'B3',71,2],...(bar===3?[[12,'B4',78,1],[13,'B4',78,1],[14,'B4',78,1],[15,'B4',78,1]]:[[12,'B4',78,4]])];
+  let pos=4;
+  for(const [step,physical,pitch,len] of events){
+    while(pos<step){turn(0,1);pos++;}
+    if(length!==len){explainKnob(3,len-length,'LENGTH: '+len+' sixteenth steps; hold without retrigger.');length=len;}
+    say('Bar '+(bar+1)+' step '+(step+1)+': '+({78:'F#5',74:'D5',71:'B4'}[pitch])+', length '+len+'.',control(physical));wait(800);
+    const from=midi.length;key(physical,true);wait(200);key(physical,false);wait(200);
+    const played=midiOn(from,2);console.log(JSON.stringify({phase:'layer entry',bar:bar+1,step:step+1,pitch,len,played}));
+    if(!played.includes(pitch)||played.some(n=>n!==pitch))throw Error('Layer wrong single note');
+    expectedLead.push(pitch);
+  }
+  if(bar<3){while(pos<16){turn(0,1);pos++;}}
 }
 const layer=expectTrack(2);
-if((layer.match(/track:([^\n]*)/)?.[1].match(/\d+\.\d+\(\d+\)/g)||[]).length<8)throw Error('Expected eight stored Layer steps');
+if((layer.match(/track:([^\n]*)/)?.[1].match(/\d+\.\d+\(\d+\)/g)||[]).length<expectedLead.length)throw Error('Expected all stored Layer events');
 explainButton('SAVE','Press SAVE to return to the pattern overview.');
 say('Press PLAY: listen to the complete four-bar pattern with chords, bass, drums and lead.','b'+BTN.indexOf('PLAY'));wait(800);
 const finalFrom=midi.length;peak=0;button('PLAY');wait(36600);
@@ -195,6 +205,7 @@ const expectedVoice=progression.flatMap(ch=>ch.pcs.slice().sort((a,b)=>a-b));
 const actualVoice=tracks[0].notes.slice(0,expectedVoice.length).map(n=>n%12);
 let offset=0;for(const ch of progression){const want=ch.pcs.slice().sort((a,b)=>a-b);const got=actualVoice.slice(offset,offset+want.length).sort((a,b)=>a-b);if(JSON.stringify(got)!==JSON.stringify(want))throw Error('Final playback wrong chord '+ch.name+': '+got);offset+=want.length;}
 if(JSON.stringify(tracks[1].notes.slice(0,4).map(n=>n%12))!==JSON.stringify(expectedBass))throw Error('Final playback wrong bass progression');
+if(JSON.stringify(tracks[2].notes.slice(0,expectedLead.length))!==JSON.stringify(expectedLead))throw Error('Final lead pitch order mismatch');
 if(peak<104||tracks.some(t=>!t.notes.length)||![78,74,71].every(n=>tracks[2].notes.includes(n))||new Set(tracks[3].notes).size<3)throw Error('Layered playback missing one or more real sequencer parts');
 explainButton('PLAY','Stop playback. Pattern A is your layered practice arrangement.');
 say('Complete FM-1 practice pattern: chords, bass, lead motif and Pop drums.');wait(2400);
@@ -203,7 +214,7 @@ say('');fs.closeSync(video);
 if(ms%40!==0||frames!==ms/40||pcm.length!==ms/10)throw Error('Video/audio timeline mismatch');
 fs.writeFileSync(path.join(out,'audio.pcm'),Buffer.concat(pcm));
 const stamp=t=>new Date(t).toISOString().slice(11,23).replace('.',',');
-fs.writeFileSync(path.join(out,'lesson-notes.txt'),'Original FM-1 exercise, not a transcription. Sound setup: FM STRINGS, VA PUNCH BASS, factory VA SOFT LEAD on Layer. Hall reverb decay 48%, mix 12%, factory short delay retained. Reference sheet music: https://www.sheetmusicplus.com/en/product/midnight-city-23592649.html\n');
+fs.writeFileSync(path.join(out,'lesson-notes.txt'),'Four-bar adaptation of supplied score. Simplified accompaniment and stock Pop drums. Sound setup: FM STRINGS, VA PUNCH BASS, factory VA SOFT LEAD on Layer. Hall reverb decay 48%, mix 12%, factory short delay retained. Reference sheet music: https://www.sheetmusicplus.com/en/product/midnight-city-23592649.html\n');
 fs.writeFileSync(path.join(out,'captions.srt'),cues.map(([a,b,s],i)=>[i+1,stamp(a)+' --> '+stamp(b),s,''].join('\n')).join('\n'));
 // Render the original browser panel code with snapshots from the same WASM run.
 // No live worklet, synthesized replacement sound or independently ticking UI.
@@ -251,7 +262,7 @@ const html='<!doctype html><meta charset="utf-8"><style>'+
 ' aside{width:320px;flex:none}aside p{font-size:17px;color:#c9c5be;margin:0 0 14px}#lcd{width:300px;height:300px;image-rendering:pixelated;border:5px solid #34383e;display:block}'+
 ' footer{height:128px;background:#222831;border-top:1px solid #414951;padding:20px 40px}footer small{font-size:15px;letter-spacing:1.5px;color:#f3c56e}#caption{font-size:29px;margin:9px 0 0;line-height:1.2}'+
 ' #cursor{position:fixed;pointer-events:none;display:none;z-index:10;width:42px;height:42px;border:3px solid #54f1d1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #1119}#cursor.pressed{background:#54f1d166;border-color:#fff}#cursor:after{content:"";position:absolute;left:29px;top:29px;width:19px;height:25px;background:#f8fffc;clip-path:polygon(0 0,100% 64%,50% 64%,40% 100%);filter:drop-shadow(1px 1px 1px black)}'+
-'</style><header><h1>Original synth-pop exercise | CoralFlower FM-1</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
+'</style><header><h1>Midnight City | Four-bar score adaptation | CoralFlower FM-1</h1><span id="clock"></span></header><main><div class="play__panel"><svg id="panel" viewBox="14 14 876 538"></svg><canvas id="mini" width="240" height="240"></canvas></div><aside><p>Actual firmware display · enlarged</p><canvas id="lcd" width="240" height="240"></canvas></aside></main><footer><small>FOLLOW ALONG</small><p id="caption"></p></footer><div id="cursor"></div><p id="status" hidden></p>';
 const chrome=process.env.CHROME||['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(x=>x.status===0)?.stdout.trim();
 if(!chrome)throw Error('Chrome/Chromium not found; set CHROME');
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'cf-tutor-'));
