@@ -262,7 +262,7 @@
       },
       {
         "step": 4,
-        "pitch": 81,
+        "pitch": 69,
         "length": 4
       },
       {
@@ -317,7 +317,7 @@
       },
       {
         "step": 40,
-        "pitch": 81,
+        "pitch": 69,
         "length": 4
       },
       {
@@ -377,7 +377,7 @@
       },
       {
         "step": 100,
-        "pitch": 81,
+        "pitch": 69,
         "length": 4
       },
       {
@@ -455,7 +455,7 @@
         49
       ]
     ],
-    "notes": "Retains the earlier omitted grace notes and octave-adapted 8va pairs."
+    "notes": "Retains the earlier omitted grace notes and octave-adapted 8va pairs. The three A5 attacks are played as A4 to keep the live melody at octave +1; a simplified arrangement, not an exact recording transcription."
   },
   "veridis": {
     "title": "Veridis Quo",

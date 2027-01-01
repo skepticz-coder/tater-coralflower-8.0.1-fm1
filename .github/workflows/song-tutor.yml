@@ -4,7 +4,7 @@ on:
     branches: [song-tutor]
   workflow_dispatch:
 concurrency:
-  group: song-tutor-${{ github.ref }}
+  group: song-tutor-${{ github.ref }}${{ contains(github.event.head_commit.message || '', '[hill-only]') && '-hill-only' || '' }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lesson: ${{ fromJSON(contains(github.event.head_commit.message || '', '[lights-only]') && '["lights-basic"]' || '["midnight-city-basic","after-dark-basic","hill-basic","veridis-basic","levitating-basic","lights-basic"]') }}
+        lesson: ${{ fromJSON(contains(github.event.head_commit.message || '', '[hill-only]') && '["hill-basic"]' || contains(github.event.head_commit.message || '', '[lights-only]') && '["lights-basic"]' || '["midnight-city-basic","after-dark-basic","hill-basic","veridis-basic","levitating-basic","lights-basic"]') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
