@@ -163,7 +163,7 @@ function emptyLead(){const d=expectTrack(2);if(!expectedMode().test(d)||!d.inclu
 emptyLead();
 const pitches=[...new Set(cfg.melody.map(e=>e.pitch))].sort((a,b)=>a-b);
 const shifts=pitches.some(p=>!fits(p,cfg.leadOct));
-if(shifts){say('Side reserves the left keys. Use OCT+ or OCT- for the indicated higher notes; the written pitches stay the same.');wait(6500);}
+if(cfg.octaveSections){say('Start at octave +2 for the high hook. In the last bar, use OCT- to +1 during the two-beat rest.');wait(6500);}else if(shifts){say('Side reserves the left keys. Use OCT+ or OCT- for the indicated notes; the written pitches stay the same.');wait(6500);}
 for(const p of pitches){
  setOct(chooseOct(p,octave));const k=physical(p,octave);say('Play '+pitchName(p),control(k));wait(1700);const from=midi.length;peak=0;key(k,true);wait(650);key(k,false);wait(450);
  if(JSON.stringify(midiOn(from,2))!==JSON.stringify([p])||peak<104)throw Error('Live key mapping '+p);
@@ -171,26 +171,31 @@ for(const p of pitches){
 const leadGrid=Array(cfg.leadBars*16).fill('·');
 for(const e of cfg.melody){leadGrid[e.step]=pitchName(e.pitch);for(let j=1;j<e.length;j++)leadGrid[e.step+j]='—';}
 function plan(cycles,startOct){
- const result=[];let o=startOct;for(let cycle=0;cycle<cycles;cycle++)for(const e of cfg.melody){o=chooseOct(e.pitch,o);result.push({...e,step:e.step+cycle*cfg.leadBars*16,oct:o,k:physical(e.pitch,o)});}return result;
+ const result=[];let o=startOct;for(let cycle=0;cycle<cycles;cycle++)for(const e of cfg.melody){o=cfg.octaveSections?cfg.octaveSections.findLast(section=>section.step<=e.step).octave:chooseOct(e.pitch,o);result.push({...e,step:e.step+cycle*cfg.leadBars*16,oct:o,k:physical(e.pitch,o)});}return result;
 }
 function perform(bpm,cycles,backed){
  const unit=60000/bpm/4,origin=ms,from=midi.length,expected=[],len=cfg.leadBars*16;
  const planNotes=plan(cycles,octave);
- const at=s=>origin+round(s*unit);let held=null,evIndex=0;
+ const at=s=>origin+round(s*unit);let held=null,evIndex=0,restOctHint=null;
  for(let step=0;step<cycles*len;step++){
   const local=step%len,bar=Math.floor(local/16),e=planNotes[evIndex];
   const rootStep=local%loopSteps,active=cfg.backing.filter(c=>c.step<=rootStep).at(-1)?.name;
   rhythm={origin:at(step-step%16),bar,steps:16,grid:leadGrid.slice(bar*16,bar*16+16),unit,active};
   if(e?.step===step){
    if(octave!==e.oct)throw Error('Octave change not prepared at '+step);
-   say(pitchName(e.pitch),control(e.k));key(e.k,true);held=e;evIndex++;
+   restOctHint=null;say(pitchName(e.pitch),control(e.k));key(e.k,true);held=e;evIndex++;
    expected.push({p:e.pitch,on:ms,off:0});
-  }else if(!held)say('REST',null);
+  }else if(!held)say(restOctHint?.text||'REST',restOctHint?.control||null);
   const boundary=at(step+1),next=planNotes[evIndex],change=next&&next.oct!==octave&&next.step===step+1;
   if(held&&held.step+held.length===step+1){
    const gap=change?90:10;if(boundary-ms<gap)throw Error('Not enough time for octave shift');
    wait(boundary-ms-gap);key(held.k,false);expected.at(-1).off=ms;held=null;
    wait(10);if(change)setOct(next.oct,true);if(ms<boundary)wait(boundary-ms);
+  }else if(!held&&cfg.octaveSections&&next&&next.oct!==octave&&next.step>step){
+   const targetOct=next.oct,buttonName=targetOct>octave?'OCT+':'OCT-';
+   if(boundary-ms<80*Math.abs(targetOct-octave))throw Error('Octave preparation too short');
+   setOct(targetOct,true);restOctHint={text:'REST • '+buttonName+' to '+(targetOct>0?'+':'')+targetOct,control:'b'+BTN.indexOf(buttonName)};
+   say(restOctHint.text,restOctHint.control);if(ms<boundary)wait(boundary-ms);
   }else if(!held&&change){if(boundary-ms<80)throw Error('Octave preparation too short');wait(boundary-ms-80);setOct(next.oct,true);}
   else wait(boundary-ms);
  }

@@ -1170,7 +1170,7 @@
     "drumTurn": 0,
     "grooveReason": "Straight kick, backbeat and eighth-note hats suit the driving 170 BPM synth-pop feel.",
     "backOct": 0,
-    "leadOct": 1,
+    "leadOct": 2,
     "backBars": 8,
     "leadBars": 8,
     "backing": [
@@ -1368,6 +1368,16 @@
         "length": 2
       }
     ],
-    "loops": 1
+    "loops": 1,
+    "octaveSections": [
+      {
+        "step": 0,
+        "octave": 2
+      },
+      {
+        "step": 112,
+        "octave": 1
+      }
+    ]
   }
 }

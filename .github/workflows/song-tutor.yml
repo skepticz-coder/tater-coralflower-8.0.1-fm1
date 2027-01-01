@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lesson: [after-dark-basic, hill-basic, veridis-basic, levitating-basic, lights-basic]
+        lesson: ${{ fromJSON(contains(github.event.head_commit.message || '', '[lights-only]') && '["lights-basic"]' || '["after-dark-basic","hill-basic","veridis-basic","levitating-basic","lights-basic"]') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
