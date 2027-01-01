@@ -161,15 +161,11 @@ function emptyLayer(){
 }
 emptyLayer();
 say('Stay on Layer. Leave REC off.');wait(5000);
-for(const p of [78,74,71]){
- const k=liveKeys[p];say('Play '+label[p],control(k));wait(1700);
- const from=midi.length;key(k,true);wait(650);key(k,false);wait(450);
- if(JSON.stringify(midiOn(from,2))!==JSON.stringify([p]))throw Error('Live key mapping '+p);
-}
 const bars=Array.from({length:8},(_,bar)=>[...(bar===4?[[0,78,4]]:[]),[4,78,3],[7,74,3],[10,71,2],...(bar===3?[[12,78,1],[13,78,1],[14,78,1],[15,78,1]]:[[12,78,4]])]);
 const stepMs=60000/105/4;
 function perform(bpm,count){
  const unit=60000/bpm/4, origin=ms, from=midi.length, expected=[];
+ peak=0;
  const at=n=>origin+Math.round(n*unit/10)*10;
  for(let i=0;i<count;i++){
   const events=bars[i%8], grid=Array(16).fill('·');
@@ -190,7 +186,7 @@ function perform(bpm,count){
  }
  rhythm=null;
  const actual=midi.slice(from).flatMap((v,i)=>(v&15)===9&&(v>>>24)>0&&((v>>>8)&255)===0x92?[{p:(v>>>16)&255,on:midiTime[from+i]}]:[]);
- if(actual.length!==expected.length||expected.some((e,i)=>actual[i].p!==e.p||Math.abs(actual[i].on-e.on)>20))throw Error('Live lead onset/pitch mismatch');
+ if(peak<104||actual.length!==expected.length||expected.some((e,i)=>actual[i].p!==e.p||Math.abs(actual[i].on-e.on)>20))throw Error('Live lead onset/pitch mismatch');
  console.log(JSON.stringify({phase:'live lead',bpm,notes:actual.length,expected}));
 }
 say('Practice at 70 BPM. Note = play. Dash = hold. Dot = rest.');wait(6500);
@@ -240,7 +236,13 @@ const hook=String.raw`
     btnSrc.forEach((v,i)=>{v.clear();if(s.buttons&(1<<i))v.add('tutor');});
     master=s.master;encEl.forEach((v,i)=>v.a=s.angles[i]);
     selKnob=s.target?.startsWith('e')?Number(s.target.slice(1)):-1;
-    drawLeds(s.leds);publish();drawKnobs();
+    // Use the emulator's real FM-1 LED shapes for lesson guidance.
+    // Keep the captured firmware LED state intact; these are display-only tutor cues.
+    const guidedLeds=s.leds.slice();
+    for(let k=0;k<27;k++){
+      if((s.keys&(1<<k))||(s.guideKeys&(1<<k))||s.target==='k'+k)guidedLeds[k]=2;
+    }
+    drawLeds(guidedLeds);publish();drawKnobs();
     document.getElementById('caption').textContent=s.caption;
     document.getElementById('clock').textContent=s.chapter+'  •  '+(s.ms/1000).toFixed(1)+' s';
     const strip=document.getElementById('rhythm');
@@ -307,7 +309,16 @@ try{
   try{
     for(let i=0;i<states.length;i++){
       if(fs.readSync(raw,buf,0,buf.length,i*buf.length)!==buf.length)throw Error('Short RGB frame');
-      await evaluate('window.tutorFrame('+JSON.stringify(states[i])+','+JSON.stringify(buf.toString('base64'))+')');
+      // Preview upcoming physical key presses about 120 ms ahead, only in the rhythm sections.
+      // The preview affects LED artwork, never firmware input or sound.
+      let guideKeys=0;
+      if(states[i].rhythm){
+        for(let j=i+1;j<Math.min(i+4,states.length);j++){
+          if(!states[j].rhythm||states[j].chapter!==states[i].chapter)break;
+          guideKeys|=states[j].keys&~states[i].keys;
+        }
+      }
+      await evaluate('window.tutorFrame('+JSON.stringify({...states[i],guideKeys})+','+JSON.stringify(buf.toString('base64'))+')');
       const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true});
       fs.writeFileSync(path.join(out,'panel-'+String(i).padStart(6,'0')+'.png'),Buffer.from(shot.data,'base64'));
     }

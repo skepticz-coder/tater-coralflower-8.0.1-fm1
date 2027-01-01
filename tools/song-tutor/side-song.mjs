@@ -164,10 +164,6 @@ emptyLead();
 const pitches=[...new Set(cfg.melody.map(e=>e.pitch))].sort((a,b)=>a-b);
 const shifts=pitches.some(p=>!fits(p,cfg.leadOct));
 if(cfg.octaveSections){say('Start at +2. Switch to +1 during the last bar’s rest.');wait(4500);}else if(shifts){say('Change octave when shown.');wait(3000);}
-for(const p of pitches){
- setOct(chooseOct(p,octave));const k=physical(p,octave);say('Play '+pitchName(p),control(k));wait(1700);const from=midi.length;peak=0;key(k,true);wait(650);key(k,false);wait(450);
- if(JSON.stringify(midiOn(from,2))!==JSON.stringify([p])||peak<104)throw Error('Live key mapping '+p);
-}
 const leadGrid=Array(cfg.leadBars*16).fill('·');
 for(const e of cfg.melody){leadGrid[e.step]=pitchName(e.pitch);for(let j=1;j<e.length;j++)leadGrid[e.step+j]='—';}
 function plan(cycles,startOct){
@@ -175,6 +171,7 @@ function plan(cycles,startOct){
 }
 function perform(bpm,cycles,backed){
  const unit=60000/bpm/4,origin=ms,from=midi.length,expected=[],len=cfg.leadBars*16;
+ peak=0;
  const planNotes=plan(cycles,octave);
  const at=s=>origin+round(s*unit);let held=null,evIndex=0,restOctHint=null;
  for(let step=0;step<cycles*len;step++){
@@ -202,7 +199,7 @@ function perform(bpm,cycles,backed){
  rhythm=null;
  const packets=midi.slice(from).map((v,i)=>({ch:(v>>>8)&15,type:(v>>>12)&15,n:(v>>>16)&255,t:midiTime[from+i],vel:v>>>24}));
  const live=packets.filter(x=>x.ch===2&&x.type===9&&x.vel),offs=packets.filter(x=>x.ch===2&&(x.type===8||x.type===9&&!x.vel));
- if(live.length!==expected.length||offs.length!==expected.length||expected.some((e,i)=>live[i].n!==e.p||offs[i].n!==e.p||Math.abs(live[i].t-e.on)>20||Math.abs(offs[i].t-e.off)>20))throw Error('Live pitch/onset/gate mismatch');
+ if(peak<104||live.length!==expected.length||offs.length!==expected.length||expected.some((e,i)=>live[i].n!==e.p||offs[i].n!==e.p||Math.abs(live[i].t-e.on)>20||Math.abs(offs[i].t-e.off)>20))throw Error('Live pitch/onset/gate mismatch');
  if(backed){
   const p=midi.slice(backed.from).map((v,i)=>({ch:(v>>>8)&15,type:(v>>>12)&15,n:(v>>>16)&255,t:midiTime[backed.from+i],vel:v>>>24}));
   const ons=ch=>p.filter(x=>x.ch===ch&&x.type===9&&x.vel&&x.t>=origin-45&&x.t<ms-45);
@@ -257,7 +254,13 @@ const hook=String.raw`
     btnSrc.forEach((v,i)=>{v.clear();if(s.buttons&(1<<i))v.add('tutor');});
     master=s.master;encEl.forEach((v,i)=>v.a=s.angles[i]);
     selKnob=s.target?.startsWith('e')?Number(s.target.slice(1)):-1;
-    drawLeds(s.leds);publish();drawKnobs();
+    // Use the emulator's real FM-1 LED shapes for lesson guidance.
+    // Keep the captured firmware LED state intact; these are display-only tutor cues.
+    const guidedLeds=s.leds.slice();
+    for(let k=0;k<27;k++){
+      if((s.keys&(1<<k))||(s.guideKeys&(1<<k))||s.target==='k'+k)guidedLeds[k]=2;
+    }
+    drawLeds(guidedLeds);publish();drawKnobs();
     document.getElementById('caption').textContent=s.caption;
     document.getElementById('clock').textContent=s.chapter+(s.rhythm?'  •  Bar '+(s.rhythm.bar+1):'')+'  •  Oct '+(s.octave>0?'+':'')+s.octave;
     const strip=document.getElementById('rhythm');
@@ -324,7 +327,16 @@ try{
   try{
     for(let i=0;i<states.length;i++){
       if(fs.readSync(raw,buf,0,buf.length,i*buf.length)!==buf.length)throw Error('Short RGB frame');
-      await evaluate('window.tutorFrame('+JSON.stringify({...states[i],chordNames:[...new Set(chords.map(c=>c.name))]})+','+JSON.stringify(buf.toString('base64'))+')');
+      // Preview upcoming physical key presses about 120 ms ahead, only in the rhythm sections.
+      // The preview affects LED artwork, never firmware input or sound.
+      let guideKeys=0;
+      if(states[i].rhythm){
+        for(let j=i+1;j<Math.min(i+4,states.length);j++){
+          if(!states[j].rhythm||states[j].chapter!==states[i].chapter)break;
+          guideKeys|=states[j].keys&~states[i].keys;
+        }
+      }
+      await evaluate('window.tutorFrame('+JSON.stringify({...states[i],guideKeys,chordNames:[...new Set(chords.map(c=>c.name))]})+','+JSON.stringify(buf.toString('base64'))+')');
       const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true});
       fs.writeFileSync(path.join(out,'panel-'+String(i).padStart(6,'0')+'.png'),Buffer.from(shot.data,'base64'));
     }
