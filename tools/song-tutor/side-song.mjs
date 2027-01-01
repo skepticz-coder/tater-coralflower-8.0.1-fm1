@@ -16,10 +16,10 @@ const {instance}=await WebAssembly.instantiate(fs.readFileSync(path.join(root,'f
 const ex=instance.exports;mem=ex.memory;ex._initialize?.();ex.web_boot();
 const notes=Object.fromEntries(Array.from({length:27},(_,i)=>[noteName(i),i]));
 let keys=0,buttons=0,ms=0,frames=0,peak=0,caption='',start=0;
-const states=[],angles=Array(8).fill(0);let target=null; let chapter='01 / Overview', rhythm=null, octave=0;
+const states=[],angles=Array(8).fill(0);let target=null; let chapter='01 / Overview', rhythm=null, octave=0, recordGuide=null;
 const cues=[],pcm=[],midi=[],midiTime=[],video=fs.openSync(path.join(out,'screen.rgb'),'w');
 function say(s,control=null){if(caption)cues.push([start,ms,caption]);caption=s;start=ms;target=control;}
-function frame(){if(process.argv.includes('--preflight')){frames++;return;}const fb=new Uint16Array(mem.buffer,ex.web_fb(),57600),rgb=Buffer.alloc(172800);for(let i=0;i<fb.length;i++){const v=((fb[i]>>8)|(fb[i]<<8))&65535;rgb[i*3]=((v>>11)&31)*255/31;rgb[i*3+1]=((v>>5)&63)*255/63;rgb[i*3+2]=(v&31)*255/31;}fs.writeSync(video,rgb);states.push({ms,caption,target,chapter,octave,rhythm:rhythm?{...rhythm}:null,keys,buttons,angles:[...angles],master:ex.web_master_get(),leds:Array.from(new Uint8Array(mem.buffer,ex.web_leds(),42))});frames++;}
+function frame(){if(recordGuide)updateRecordGuide();if(process.argv.includes('--preflight')){frames++;return;}const fb=new Uint16Array(mem.buffer,ex.web_fb(),57600),rgb=Buffer.alloc(172800);for(let i=0;i<fb.length;i++){const v=((fb[i]>>8)|(fb[i]<<8))&65535;rgb[i*3]=((v>>11)&31)*255/31;rgb[i*3+1]=((v>>5)&63)*255/63;rgb[i*3+2]=(v&31)*255/31;}fs.writeSync(video,rgb);states.push({ms,caption,target,chapter,octave,rhythm:rhythm?{...rhythm}:null,keys,buttons,angles:[...angles],master:ex.web_master_get(),leds:Array.from(new Uint8Array(mem.buffer,ex.web_leds(),42))});frames++;}
 function wait(n){for(let i=0;i<n;i++){ex.web_step(1);for(let p;(p=ex.web_midi_out_take());){midi.push(p>>>0);midiTime.push(ms);}ms++;if(ms%10===0){ex.web_render(441);const l=new Float32Array(mem.buffer,ex.web_out_l(),441),r=new Float32Array(mem.buffer,ex.web_out_r(),441);const b=Buffer.alloc(1764);for(let j=0;j<441;j++){for(const [k,v] of [[0,l[j]],[1,r[j]]]){const s=Math.trunc(Math.max(-1,Math.min(1,v))*32767);peak=Math.max(peak,Math.abs(s));b.writeInt16LE(s,j*4+k*2);}}pcm.push(b);}if(ms%40===0)frame();}}
 function key(n,down){if(!(n in notes))throw Error('Unknown note '+n);keys=down?keys|(1<<notes[n]):keys&~(1<<notes[n]);ex.web_keys(keys>>>0);}
 function tap(n){key(n,true);wait(120);key(n,false);wait(120);}
@@ -64,71 +64,71 @@ function checkChord(ch,from,sounded,arp,phase){
  if(sounded<104||JSON.stringify(pcs)!==JSON.stringify(wanted)||!bass.includes(ch.bass)||(arp&&voice.length<6))throw Error('Wrong chord or bass '+ch.name);
 }
 function previewChord(ch,arp=false){
- say('Hold '+(ch.name.endsWith('m')?'minor':'major')+' on the left.',control(ch.mods[0]));wait(1800);choose(ch);wait(1200);
+ say('Hold '+(ch.name.endsWith('m')?'m (minor)':'M (major)'),control(ch.mods[0]));wait(1800);choose(ch);wait(1200);
  const k=rootKey(ch);say('Play '+ch.name,control(k));wait(1200);const from=midi.length;peak=0;key(k,true);wait(arp?2200:1600);key(k,false);wait(40);releaseMods();checkChord(ch,from,peak,arp,'chord preview');wait(500);
 }
-say(cfg.title+' • '+cfg.artist+' • '+cfg.score+'. Build the backing and play the melody live.');wait(6000);
-explainButton('OCT-','Starting with fresh defaults: leave TATER.');wait(3000);
+say(cfg.title+' • '+cfg.bpm+' BPM • '+cfg.key+' '+cfg.scale);wait(4500);
+explainButton('OCT-','Press OCT- to exit TATER.');wait(3000);
 explainKnob(1,3,'ALGORITHM → Side (not Side Lock).');
-say('KNOB 1 → Quantize Basic. Keep the piano layout.');wait(3500);
+say('KNOB 1 → Basic');wait(3500);
 explainKnob(4,cfg.keyTurn,'KNOB 2 → KEY '+cfg.key+'.');
 if(cfg.scaleId)explainKnob(5,cfg.scaleId,'KNOB 3 → SCALE '+cfg.scale+'.');
 else {say('KNOB 3 → SCALE Major.');wait(3500);}
 if(!expectedMode().test(snapshot()))throw Error('Wrong song key or Side layout');
 chapter='02 / Sounds and effects';
-explainButton('ENV','ENV → Separate chord and bass envelopes.');
-explainKnob(0,2,'SELECT → Bass. Independent envelope.');
-explainButton('HOME','HOME → Choose the sounds.');
+explainButton('ENV','Press ENV.');
+explainKnob(0,2,'SELECT → Bass (not Chord + bass)');
+explainButton('HOME','Press HOME.');
 explainKnob(2,cfg.patchTurn,'PRESETS → '+cfg.patch+'.');
 explainKnob(0,1,'SELECT → VA PUNCH BASS.');
 const setup=snapshot();if(!setup.includes('sounds: chord '+cfg.patch.slice(3)+' (FM) bass PUNCH BASS (VA)'))throw Error('Preset mismatch');
 setOct(cfg.backOct);
 previewChord(chords[0]);
-explainButton('FX','FX → Reverb settings.');
+explainButton('FX','Press FX.');
 explainKnob(0,5,'SELECT → Hall reverb.');
 explainKnob(5,cfg.decay-40,'KNOB 3 → DECAY '+cfg.decay+'%.');
 explainKnob(6,cfg.mix-5,'KNOB 4 → MIX '+cfg.mix+'%.');
-explainButton('HOME','HOME → Return to the keys.');
+explainButton('HOME','Press HOME.');
 if(cfg.arp){
- explainButton('ARP','ARP → Enable the accompaniment arpeggio.');
+ explainButton('ARP','Press ARP.');
  explainKnob(3,1,'KNOB 1 → ARP On.');
  explainKnob(4,3,'KNOB 2 → Exclusive. Keep 1 octave, 1/8.');
- explainButton('HOME','HOME → Hold each chord to hear the plucks.');
+ explainButton('HOME','Press HOME.');
 }
 chapter='03 / Chords';
-say('Hold a left-hand modifier and play the highlighted root. Release the modifiers for single notes.');wait(5000);
+say('Hold M for major or m for minor. Play the root.');wait(5000);
 for(const ch of [...new Map(chords.map(c=>[c.name,c])).values()])previewChord(ch,!!cfg.arp);
-chapter='04 / Rhythm guide';
 const chordGrid=Array(loopSteps).fill('·');
 for(const ch of cfg.backing){chordGrid[ch.step]=ch.name;for(let j=1;j<ch.gate;j++)chordGrid[ch.step+j]='—';}
-function showBar(step,origin,grid,unit,active){
- const bar=Math.floor(step/16);
- rhythm={origin:origin+round(bar*16*unit),bar,steps:16,grid:grid.slice(bar*16,bar*16+16),unit,active};
+// Advance the current bar during actual recording, including sustained chords.
+function updateRecordGuide(){
+ const {origin}=recordGuide;
+ const step=Math.max(0,Math.min(loopSteps-1,Math.floor((ms-origin)/stepMs)));
+ const bar=Math.floor(step/16),ch=cfg.backing.findLast(c=>c.step<=step);
+ rhythm={origin:origin+round(bar*16*stepMs),bar,steps:16,grid:chordGrid.slice(bar*16,bar*16+16),unit:stepMs,active:ch&&step<ch.step+ch.gate?ch.name:null};
 }
-say('Follow the grid: chord name = press, dash = hold, dot = rest. Each slot is a sixteenth.');wait(5500);
-for(let b=0;b<cfg.backBars;b++){showBar(b*16,ms-b*16*500,chordGrid,500,null);say('Backing rhythm • Bar '+(b+1));wait(2400);}rhythm=null;
-chapter='05 / Record backing';
+chapter='04 / Record backing';
 explainButton('SEQ','SEQ → Metronome.');
 explainKnob(5,cfg.bpm-100,'KNOB 3 → TEMPO '+cfg.bpm+' BPM.');
 explainKnob(0,1,'SELECT → Drum machine.');
 explainButton('SEQ','SEQ → Drum machine.');
 if(cfg.drumTurn)explainKnob(0,cfg.drumTurn,'SELECT → '+cfg.drum+'.');
 else{say('SELECT → '+cfg.drum+'.');wait(3500);}
-say(cfg.grooveReason+' Simplified stock groove.');wait(5500);
-const drumsOnly=midi.length;peak=0;explainButton('PLAY','PLAY → Listen to the '+cfg.drum+' groove.');wait(round(beat*4));
+
+const drumsOnly=midi.length;peak=0;explainButton('PLAY','Press PLAY. Listen to '+cfg.drum+'.');wait(round(beat*4));
 if(peak<104||new Set(midiOn(drumsOnly,9)).size<3)throw Error('Drum audition missing voices');
-explainButton('PLAY','PLAY → Stop the drums before recording.');
-say('REC → Four-beat count-in. Prepare '+cfg.backing[0].name+'.','b'+BTN.indexOf('REC'));wait(2500);
+explainButton('PLAY','Press PLAY to stop.');
+say('Chord = play. Dash = hold. Dot = rest.');wait(3500);
+say('Press REC. Wait four beats.','b'+BTN.indexOf('REC'));wait(2500);
 const rec=ms;button('REC');
 const origin=rec+round(4*beat)+120;
 for(let b=2;b<=4;b++){const end=rec+round(b*beat);if(end>ms){say('Count in '+b+' / 4');wait(end-ms);}}
-wait(origin-ms-40);choose(cfg.backing[0]);
+wait(origin-ms-40);choose(cfg.backing[0]);recordGuide={origin};updateRecordGuide();
 const at=s=>origin+round(s*stepMs);
 for(let i=0;i<cfg.backing.length;i++){
  const ch=cfg.backing[i],next=cfg.backing[i+1],k=rootKey(ch),start=at(ch.step);
  if(ms!==start)throw Error('Recording start drift '+(ms-start));
- showBar(ch.step,origin,chordGrid,stepMs,ch.name);
- say('Hold '+ch.name,control(k));const from=midi.length;key(k,true);
+ say('Play '+ch.name,control(k));const from=midi.length;key(k,true);
  // Release shortly ahead of a boundary so momentary modifiers can switch.
  const end=at(ch.step+ch.gate),nextAt=next?at(next.step):at(loopSteps);
  const release=Math.min(end-10,nextAt-50);
@@ -137,7 +137,7 @@ for(let i=0;i<cfg.backing.length;i++){
  if(next){const prep=nextAt-40;if(ms>prep)throw Error('Modifier transition late');say('Next: '+next.name,control(next.mods[0]));wait(prep-ms);choose(next);}
 }
 const stop=Math.min(at(loopSteps)-120,Math.max(ms,at(loopSteps)-180));if(stop>ms)wait(stop-ms);
-rhythm=null;say('REC → End the take.','b'+BTN.indexOf('REC'));button('REC');wait(600);
+recordGuide=null;rhythm=null;say('Press REC to stop.','b'+BTN.indexOf('REC'));button('REC');wait(600);
 // REC finishes on the PATTERN playback screen; SAVE subsequently opens SEQUENCER.
 const stored=assertScreen('PATTERN');
 if(!/sq: pat 0 trk 0 /.test(stored))throw Error('Expected recorded Pattern A chord track');
@@ -146,13 +146,13 @@ if(!stored.includes('track: '+positions.join(' ')))throw Error('Recorded chord p
 const lengths=[...(stored.match(/sq lengths:([^\n]*)/)?.[1]||'').matchAll(/(\d+)\.(\d+)\+(\d+)/g)].map(m=>+m[3]);
 if(lengths.length!==cfg.backing.length||lengths.some((l,i)=>Math.abs(l-cfg.backing[i].gate*6)>6))throw Error('Recorded gate differs by more than one sixteenth '+lengths);
 console.log(JSON.stringify({phase:'stored backing',positions,lengths}));
-explainButton('PLAY','PLAY → Stop recorded backing.');
-explainButton('SAVE','SAVE → Sequencer overview.');
+explainButton('PLAY','Press PLAY to stop.');
+explainButton('SAVE','Press SAVE.');
 assertScreen('SEQUENCER');
-explainKnob(5,-1,'KNOB 3 → '+cfg.key+' '+cfg.scaleShort+'. Keep the song key.');
-chapter='06 / Live melody';
-explainButton('HOME','HOME → Prepare the live lead.');
-say('Release all modifiers. Keep Quantize Basic and the song key.');wait(4200);
+explainKnob(5,-1,'KNOB 3 → KEY '+cfg.key+' '+cfg.scaleShort);
+chapter='05 / Live melody';
+explainButton('HOME','Press HOME.');
+say('Release the left-hand keys. Keep Basic on.');wait(4200);
 setOct(cfg.leadOct);
 explainButton('SEQ','SEQ → Metronome.');
 explainButton('SEQ','SEQ → Sequencer.');
@@ -163,7 +163,7 @@ function emptyLead(){const d=expectTrack(2);if(!expectedMode().test(d)||!d.inclu
 emptyLead();
 const pitches=[...new Set(cfg.melody.map(e=>e.pitch))].sort((a,b)=>a-b);
 const shifts=pitches.some(p=>!fits(p,cfg.leadOct));
-if(cfg.octaveSections){say('Start at octave +2 for the high hook. In the last bar, use OCT- to +1 during the two-beat rest.');wait(6500);}else if(shifts){say('Side reserves the left keys. Use OCT+ or OCT- for the indicated notes; the written pitches stay the same.');wait(6500);}
+if(cfg.octaveSections){say('Start at +2. Switch to +1 during the last bar’s rest.');wait(4500);}else if(shifts){say('Change octave when shown.');wait(3000);}
 for(const p of pitches){
  setOct(chooseOct(p,octave));const k=physical(p,octave);say('Play '+pitchName(p),control(k));wait(1700);const from=midi.length;peak=0;key(k,true);wait(650);key(k,false);wait(450);
  if(JSON.stringify(midiOn(from,2))!==JSON.stringify([p])||peak<104)throw Error('Live key mapping '+p);
@@ -217,12 +217,12 @@ function perform(bpm,cycles,backed){
  }
  console.log(JSON.stringify({phase:backed?'live performance':'slow practice',bpm,notes:live.length,checkedPitches:true,checkedOnsets:true,checkedReleases:true,octaveSwitches:shifts}));
 }
-say('One slow practice pass. Note name = press. Dash = hold. Dot = rest. Follow the moving sixteenth-note grid.');wait(6000);
+say('Practice at 60 BPM. Note = play. Dash = hold. Dot = rest.');wait(6000);
 setOct(chooseOct(cfg.melody[0].pitch,cfg.leadOct));
 perform(60,1,null);emptyLead();
-chapter='07 / Full performance';
+chapter='06 / Full performance';
 setOct(chooseOct(cfg.melody[0].pitch,cfg.leadOct));
-say('PLAY → Listen to the backing once. Then play the melody at '+cfg.bpm+' BPM with REC off.','b'+BTN.indexOf('PLAY'));wait(5500);
+say('Press PLAY. Listen once, then join in at '+cfg.bpm+' BPM.','b'+BTN.indexOf('PLAY'));wait(5500);
 const from=midi.length;button('PLAY');
 if(!midiOn(from,0).length||!midiOn(from,1).length||midiOn(from,2).length)throw Error('Backing not starting or sequenced lead');
 const bassStart=midi.slice(from).findIndex(v=>(v&15)===9&&(v>>>24)>0&&((v>>>8)&255)===0x91);
@@ -230,8 +230,8 @@ if(bassStart<0)throw Error('No first bass note');
 const first=midiTime[from+bassStart],leadStart=first+round(loopSteps*stepMs);
 wait(leadStart-ms);
 perform(cfg.bpm,cfg.loops,{from});
-explainButton('PLAY','PLAY → Stop. Keep the backing and empty Layer for live practice.');
-emptyLead();say('Finished. Replay Pattern A and play the melody yourself.');wait(3500);
+explainButton('PLAY','Press PLAY to stop.');
+emptyLead();say('Done. Play the melody over Pattern A.');wait(3500);
 wait((40-ms%40)%40);say('');fs.closeSync(video);
 if(ms%40!==0||frames!==ms/40||pcm.length!==ms/10)throw Error('Audio/video timeline mismatch');
 fs.writeFileSync(path.join(out,'audio.pcm'),Buffer.concat(pcm));
@@ -259,7 +259,7 @@ const hook=String.raw`
     selKnob=s.target?.startsWith('e')?Number(s.target.slice(1)):-1;
     drawLeds(s.leds);publish();drawKnobs();
     document.getElementById('caption').textContent=s.caption;
-    document.getElementById('clock').textContent=s.chapter+'  •  Oct '+(s.octave>0?'+':'')+s.octave;
+    document.getElementById('clock').textContent=s.chapter+(s.rhythm?'  •  Bar '+(s.rhythm.bar+1):'')+'  •  Oct '+(s.octave>0?'+':'')+s.octave;
     const strip=document.getElementById('rhythm');
     strip.replaceChildren();
     const names=s.chordNames;

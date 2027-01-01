@@ -8,3 +8,9 @@
 - Choose drum groove per arrangement, not automatically Pop. Inspect the score/reference and stock groove's kick, snare/clap, hats and swing; document the selection and distinguish approximation from exact transcription. Test audible playback. If no suitable groove, use a custom pattern or omit drums rather than misrepresent.
 - Candidate groove review (not verified): Midnight City: Pop straight backbeat; After Dark: compare Pop and Halftime at the lesson tempo; On Melancholy Hill: compare Pop and HipHop (prefer straight feel, avoid unintended swing); Veridis Quo: House four-on-floor; Levitating: compare House and Funk with swing adjusted to score; Blinding Lights: compare Pop and House for the driving synth-pop rhythm. Select after musical review, not by genre label alone.
 - Preserve accepted videos until revised versions pass CI and visual review. TATER conversion follows acceptance; learner-driven controls should advance only on correct action where supported.
+
+## Caption and pacing rules
+
+- Use short, direct instructions: `Press ENV`, `SELECT → Bass`, `Hold M`, `Play G`, `OCT+ → +2`. Use the highlighted control and screen instead of repeating explanations or describing physical positions. Avoid abstract wording such as “written pitches stay the same,” “Side reserves the left keys,” or “independent envelope” in learner-facing captions.
+- Do not include a silent bar-by-bar rhythm preview. Introduce the rhythm symbols immediately before recording, then advance the visible grid in sync with the actual backing performance, including bars spanned by held chords. Keep just one slow lead practice pass.
+- Use six chapters: Overview, Sounds and effects, Chords, Record backing, Live melody, Full performance. Preserve the verified musical events, preset values, keys, tempo and drum choices when shortening captions.

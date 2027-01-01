@@ -64,19 +64,19 @@ function sound(ch,duration,arp,phase){
 function turn(role,n){ex.web_enc(role,n);angles[role]+=n*Math.PI/12;wait(200);}
 function explainButton(name,caption){say(caption,'b'+BTN.indexOf(name));wait(1600);button(name);wait(1600);}
 function explainKnob(role,n,caption){say(caption,'e'+role);wait(1500);for(let i=0;i<Math.abs(n);i++)turn(role,Math.sign(n));wait(1600);}
-say('Midnight City • B minor • 105 BPM. Build eight bars of backing, then play the lead live. Simplified score adaptation.');wait(6500);
-explainButton('OCT-','Starting with fresh default settings: press OCT- to leave TATER.');
+say('Midnight City • B minor • 105 BPM');wait(4500);
+explainButton('OCT-','Press OCT- to exit TATER.');
 wait(3600);dump();
 explainKnob(1,3,'ALGORITHM → Side (not Side Lock).');
-say('KNOB 1 → Quantize Basic. Keep the right-hand piano layout.');wait(3500);
+say('KNOB 1 → Basic');wait(3500);
 explainKnob(4,-1,'KNOB 2 → KEY B.');
 explainKnob(5,1,'KNOB 3 → SCALE Natural Minor (MIN).');
 if(!/screen HOME .*algo 2 quantize 1 key 11 scale 1/.test(snapshot()))throw Error('Expected Side / Basic / B natural minor');
-say('Reference harmony: in B minor, G is VI, Bm is i, A is VII, Em7 is iv7.');wait(4000);
-say('Four chords, one bar each. Repeat twice. The live lead starts after beat one.');wait(4500);chapter='02 / Sounds and effects';
-explainButton('ENV','ENV → Separate the chord and bass envelopes.');
-explainKnob(0,2,'SELECT → Bass. Do not leave it on Chord + bass.');
-explainButton('HOME','HOME → Select the sounds with independent envelopes.');
+
+say('G, Bm, A, Em7. One bar each. Repeat twice.');wait(3500);chapter='02 / Sounds and effects';
+explainButton('ENV','Press ENV.');
+explainKnob(0,2,'SELECT → Bass (not Chord + bass)');
+explainButton('HOME','Press HOME.');
 explainKnob(2,6,'PRESETS → FM STRINGS (chord sound).');
 explainKnob(0,1,'SELECT → VA PUNCH BASS (bass sound).');
 const setup=snapshot();if(!/sounds: chord STRINGS \(FM\) bass PUNCH BASS \(VA\)/.test(setup))throw Error('Sound setup preset mismatch');
@@ -85,47 +85,47 @@ console.log(JSON.stringify({phase:'sound setup',chord:'FM STRINGS',bass:'VA PUNC
 // Factory chain: Filter, Distortion, Chorus, Phaser, Delay, Reverb.
 say('Hold major and play G. Listen for the bass attack.',control(progression[0].root));wait(2600);choose(progression[0]);
 sound(progression[0],1800,false,'factory FX preview');wait(1000);
-explainButton('FX','Open FX. The factory chain starts at Filter.');
+explainButton('FX','Press FX.');
 explainKnob(0,5,'SELECT → Hall reverb.');
 explainKnob(5,8,'KNOB 3 → Hall DECAY 48%.');
 explainKnob(6,7,'KNOB 4 → Hall MIX 12%.');
 snapshot();
-explainButton('HOME','Return HOME. Keep the stock short delay for a little movement.');
-say('Hear G major with the longer Hall tail.',control(progression[0].root));wait(1800);choose(progression[0]);
+explainButton('HOME','Press HOME.');
+say('Play G major. Listen to the reverb.',control(progression[0].root));wait(1800);choose(progression[0]);
 sound(progression[0],1800,false,'adjusted FX preview');wait(1400);
 
 chapter='03 / Chords';
-say('Left keys change chord quality only while held. Release them to play single notes.');wait(5000);
+say('Hold M for major or m for minor. Play the root.');wait(5000);
 for(const ch of progression){
-  say('Hold '+ch.form+' on the left.',control(ch.mods[0]));wait(1800);
+  say(ch.mods.length>1?'Hold m + 7':ch.form==='major'?'Hold M (major)':ch.form==='minor'?'Hold m (minor)':'Hold '+ch.form,control(ch.mods[0]));wait(1800);
   choose(ch);wait(1400);
   say('Play '+ch.name+'.',control(ch.root));wait(1800);
   sound(ch,1600,false,'walkthrough');wait(700);
 }
-chapter='04 / Rhythm guide';
-say('G, Bm, A, Em7. Four beats each. Release the root, then change the held modifiers.');wait(5000);
+
 // Layered arrangement: use real front-panel controls and recorded sequencer playback.
 // Stock Pop drums and original lead exercise; no reference melody transcription.
 function midiOn(from,ch){return midi.slice(from).filter(p=>(p&15)===9&&(p>>>24)>0&&((p>>>8)&255)===(0x90|ch)).map(p=>(p>>>16)&255);}
 function snapshot(){stdout='';ex.web_dump();console.log(stdout);return stdout;}
 function assertScreen(name){const s=snapshot();if(!new RegExp('screen '+name+'(?: |\\n)').test(s))throw Error('Expected screen '+name);return s;}
 function expectTrack(trk){const s=snapshot();if(!new RegExp('sq: pat 0 trk '+trk+' ').test(s))throw Error('Expected Pattern A track '+trk);return s;}
-chapter='05 / Record backing';say('Record chords and bass over Pop drums. Each chord lasts four beats. Repeat the progression twice.');wait(5000);
+chapter='04 / Record backing';
 explainButton('SEQ','SEQ → Metronome.');
 explainKnob(5,5,'KNOB 3 → TEMPO 105 BPM.');
 explainKnob(0,1,'SELECT → Drum machine.');
 explainButton('SEQ','SEQ → Drum machine.');
-say('SELECT → Pop. Its straight backbeat suits this simplified arrangement.');wait(4500);
+say('SELECT → Pop');wait(4500);
 const drumsOnly=midi.length;peak=0;
-explainButton('PLAY','Press PLAY to hear the stock Pop rhythm at 105 BPM.');
+explainButton('PLAY','Press PLAY. Listen to Pop.');
 wait(2320);
 const drumNotes=midiOn(drumsOnly,9);
 console.log(JSON.stringify({phase:'drum audition',drumNotes,peak}));
 if(peak<104||new Set(drumNotes).size<3)throw Error('Expected audible kick, snare and hats from drum machine');
-explainButton('PLAY','Press PLAY again to stop the drums before recording.');
+explainButton('PLAY','Press PLAY to stop.');
 // Select the opening G chord type while still on the drum machine.
-say('Get ready to hold major and play G.',control(progression[0].mods[0]));wait(2000);
-say('Press REC. Listen to the one-bar count-in.','b'+BTN.indexOf('REC'));wait(800);
+say('Chord = play. Dash = hold. Dot = rest.');wait(3500);
+say('Start with G major.',control(progression[0].mods[0]));wait(2000);
+say('Press REC. Wait four beats.','b'+BTN.indexOf('REC'));wait(800);
 button('REC');wait(2120);choose(progression[0]);
 const takeStart=ms;
 const arrangement=[...progression,...progression];
@@ -137,21 +137,21 @@ for(let i=0;i<arrangement.length;i++){
   if(next){say('Next: '+next.name,control(next.mods[0]));wait(end-ms-40);choose(next);}
   // Stop just before the eight-bar limit to avoid accidentally starting a new take.
 }
-rhythm=null;say('Press REC near the end of bar eight to finish Pattern A.','b'+BTN.indexOf('REC'));button('REC');wait(600);
+rhythm=null;say('Press REC to stop.','b'+BTN.indexOf('REC'));button('REC');wait(600);
 const stored=expectTrack(0);
 if(!/track:.*0\.\d+\(7\).*1\.\d+\(11\).*2\.\d+\(9\).*3\.\d+\(4\).*4\.\d+\(7\).*5\.\d+\(11\).*6\.\d+\(9\).*7\.\d+\(4\)/.test(stored))throw Error('Eight-bar chord take not found on Pattern A');
 explainButton('PLAY','Press PLAY to stop the recorded pattern.');
-explainButton('SAVE','Return to the sequencer overview.');
+explainButton('SAVE','Press SAVE.');
 assertScreen('SEQUENCER');
-explainKnob(5,-1,'KNOB 3 → B MIN. Keep the recorded backing in B minor.');
-chapter='06 / Live melody';explainButton('HOME','Return HOME to prepare a single-note lead.');
-say('Release the left modifiers. Stay in B minor, Quantize Basic. Play the actual piano positions.');wait(5000);
-explainButton('OCT+','OCT+ → Octave +1 for the lead.');
+explainKnob(5,-1,'KNOB 3 → KEY B MIN');
+chapter='05 / Live melody';explainButton('HOME','Press HOME.');
+say('Release the left-hand keys. Keep Basic on.');wait(5000);
+explainButton('OCT+','OCT+ → +1');
 explainButton('SEQ','Press SEQ to open metronome.');
 explainButton('SEQ','Press SEQ again to open the sequencer.');
 explainKnob(1,2,'ALGORITHM → Pattern A / Layer.');
 expectTrack(2);
-explainKnob(2,1,'PRESETS → VA SOFT LEAD (pin the Layer sound).');
+explainKnob(2,1,'PRESETS → VA SOFT LEAD');
 // Keep Layer empty; use actual live key input, not step entry.
 const liveKeys={78:'F#5',74:'D5',71:'B4'};
 const label={78:'F#5',74:'D5',71:'B4'};
@@ -160,7 +160,7 @@ function emptyLayer(){
  if(!/screen SEQUENCER .*algo 2 quantize 1 key 11 scale 1 octave 1/.test(d)||!d.includes('A.layer=SOFT LEAD')||!/edit 0 playing [01], track: *\n/.test(d))throw Error('Expected empty live Soft Lead Layer');
 }
 emptyLayer();
-say('Layer: VA SOFT LEAD. Stay on the Layer row; REC off. Play these three notes live.');wait(5000);
+say('Stay on Layer. Leave REC off.');wait(5000);
 for(const p of [78,74,71]){
  const k=liveKeys[p];say('Play '+label[p],control(k));wait(1700);
  const from=midi.length;key(k,true);wait(650);key(k,false);wait(450);
@@ -193,10 +193,10 @@ function perform(bpm,count){
  if(actual.length!==expected.length||expected.some((e,i)=>actual[i].p!==e.p||Math.abs(actual[i].on-e.on)>20))throw Error('Live lead onset/pitch mismatch');
  console.log(JSON.stringify({phase:'live lead',bpm,notes:actual.length,expected}));
 }
-say('One slow practice pass. Each beat has four slots: 1 e & a. Note = press, dash = hold, dot = rest.');wait(6500);
+say('Practice at 70 BPM. Note = play. Dash = hold. Dot = rest.');wait(6500);
 perform(70,4);emptyLayer();
-chapter='07 / Full performance';
-say('PLAY starts the backing. Listen to eight bars first, then play the lead at 105 BPM. Keep REC off.','b'+BTN.indexOf('PLAY'));wait(5000);
+chapter='06 / Full performance';
+say('Press PLAY. Listen once, then join in at 105 BPM.','b'+BTN.indexOf('PLAY'));wait(5000);
 const finalFrom=midi.length, backingStart=ms;peak=0;
 button('PLAY');
 // Align to the next eight-bar boundary measured from the initial PLAY press.
@@ -212,9 +212,9 @@ const actualVoice=tracks[0].notes.slice(0,expectedVoice.length).map(n=>n%12);
 let offset=0;for(const ch of arrangement){const want=ch.pcs.slice().sort((a,b)=>a-b);const got=actualVoice.slice(offset,offset+want.length).sort((a,b)=>a-b);if(JSON.stringify(got)!==JSON.stringify(want))throw Error('Final playback wrong chord '+ch.name);offset+=want.length;}
 if(JSON.stringify(tracks[1].notes.slice(0,expectedBass.length).map(n=>n%12))!==JSON.stringify(expectedBass))throw Error('Final bass progression mismatch');
 if(peak<104||tracks.some(t=>!t.notes.length)||new Set(tracks[3].notes).size<3)throw Error('Missing real performance channel');
-explainButton('PLAY','Stop playback. Keep Pattern A as your backing. Layer stays empty for live playing.');
+explainButton('PLAY','Press PLAY to stop.');
 emptyLayer();
-say('Finished. Replay the backing and play the three-note motif yourself.');wait(3500);
+say('Done. Play the melody over Pattern A.');wait(3500);
 wait((40-ms%40)%40);
 say('');fs.closeSync(video);
 if(ms%40!==0||frames!==ms/40||pcm.length!==ms/10)throw Error('Video/audio timeline mismatch');
