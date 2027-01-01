@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // CI renders the current lesson. Reproduce Build 12 with CF_LESSON=midnight-city.
 const lesson=process.env.CF_LESSON || 'midnight-city-basic';
-if(lesson==='midnight-city-basic') await import('./midnight-city-basic.mjs');
+if(['after-dark-basic','hill-basic','veridis-basic','levitating-basic','lights-basic'].includes(lesson)) await import('./side-song.mjs');
+else if(lesson==='midnight-city-basic') await import('./midnight-city-basic.mjs');
 else if(lesson==='midnight-city-side') await import('./midnight-city-side.mjs');
 else if(lesson==='midnight-city-live') await import('./midnight-city-live.mjs');
 else if(lesson==='midnight-city') await import('./midnight-city.mjs');

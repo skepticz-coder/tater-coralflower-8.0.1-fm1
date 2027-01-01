@@ -1,0 +1,1373 @@
+{
+  "after-dark": {
+    "title": "After Dark",
+    "artist": "Mr.Kitty",
+    "score": "Intro bars 6–9",
+    "key": "G",
+    "keyTurn": 7,
+    "keyPc": 7,
+    "scale": "Natural Minor",
+    "scaleId": 1,
+    "scaleShort": "MIN",
+    "bpm": 140,
+    "patch": "FM STRINGS",
+    "patchTurn": 6,
+    "decay": 48,
+    "mix": 12,
+    "drum": "Pop",
+    "drumTurn": 0,
+    "grooveReason": "Straight kick and snare backbeat; an approximation for the synth-pop intro.",
+    "backOct": 0,
+    "leadOct": 0,
+    "backBars": 4,
+    "leadBars": 4,
+    "backing": [
+      {
+        "name": "Eb",
+        "bass": 39,
+        "pcs": [
+          3,
+          7,
+          10
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 0,
+        "gate": 30
+      },
+      {
+        "name": "Gm",
+        "bass": 43,
+        "pcs": [
+          7,
+          10,
+          2
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 32,
+        "gate": 29
+      }
+    ],
+    "melody": [
+      {
+        "step": 0,
+        "pitch": 51,
+        "length": 4
+      },
+      {
+        "step": 4,
+        "pitch": 51,
+        "length": 2
+      },
+      {
+        "step": 6,
+        "pitch": 62,
+        "length": 4
+      },
+      {
+        "step": 10,
+        "pitch": 62,
+        "length": 2
+      },
+      {
+        "step": 12,
+        "pitch": 58,
+        "length": 4
+      },
+      {
+        "step": 16,
+        "pitch": 51,
+        "length": 4
+      },
+      {
+        "step": 20,
+        "pitch": 51,
+        "length": 2
+      },
+      {
+        "step": 22,
+        "pitch": 62,
+        "length": 4
+      },
+      {
+        "step": 26,
+        "pitch": 62,
+        "length": 2
+      },
+      {
+        "step": 28,
+        "pitch": 58,
+        "length": 4
+      },
+      {
+        "step": 32,
+        "pitch": 55,
+        "length": 4
+      },
+      {
+        "step": 36,
+        "pitch": 55,
+        "length": 2
+      },
+      {
+        "step": 38,
+        "pitch": 62,
+        "length": 4
+      },
+      {
+        "step": 42,
+        "pitch": 62,
+        "length": 2
+      },
+      {
+        "step": 44,
+        "pitch": 58,
+        "length": 4
+      },
+      {
+        "step": 48,
+        "pitch": 55,
+        "length": 4
+      },
+      {
+        "step": 52,
+        "pitch": 55,
+        "length": 2
+      },
+      {
+        "step": 54,
+        "pitch": 62,
+        "length": 4
+      },
+      {
+        "step": 58,
+        "pitch": 62,
+        "length": 2
+      },
+      {
+        "step": 60,
+        "pitch": 58,
+        "length": 2
+      },
+      {
+        "step": 62,
+        "pitch": 60,
+        "length": 2
+      }
+    ],
+    "loops": 2
+  },
+  "hill": {
+    "title": "On Melancholy Hill",
+    "artist": "Gorillaz",
+    "score": "Bars 17–24",
+    "key": "D",
+    "keyTurn": 2,
+    "keyPc": 2,
+    "scale": "Major",
+    "scaleId": 0,
+    "scaleShort": "MAJ",
+    "bpm": 120,
+    "patch": "FM PLUCK",
+    "patchTurn": 1,
+    "decay": 44,
+    "mix": 9,
+    "drum": "Pop",
+    "drumTurn": 0,
+    "grooveReason": "Straight eighth-note hats and a gentle backbeat underneath the ARP.",
+    "backOct": -1,
+    "leadOct": 1,
+    "backBars": 8,
+    "leadBars": 8,
+    "backing": [
+      {
+        "name": "D",
+        "bass": 38,
+        "pcs": [
+          2,
+          6,
+          9
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 0,
+        "gate": 32
+      },
+      {
+        "name": "A",
+        "bass": 33,
+        "pcs": [
+          9,
+          1,
+          4
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 32,
+        "gate": 31
+      },
+      {
+        "name": "Bm",
+        "bass": 35,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 64,
+        "gate": 31
+      },
+      {
+        "name": "G",
+        "bass": 43,
+        "pcs": [
+          7,
+          11,
+          2
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 96,
+        "gate": 16
+      },
+      {
+        "name": "A",
+        "bass": 33,
+        "pcs": [
+          9,
+          1,
+          4
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 112,
+        "gate": 16
+      }
+    ],
+    "melody": [
+      {
+        "step": 0,
+        "pitch": 78,
+        "length": 4
+      },
+      {
+        "step": 4,
+        "pitch": 81,
+        "length": 4
+      },
+      {
+        "step": 8,
+        "pitch": 79,
+        "length": 2
+      },
+      {
+        "step": 10,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 12,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 14,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 16,
+        "pitch": 69,
+        "length": 4
+      },
+      {
+        "step": 20,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 22,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 24,
+        "pitch": 71,
+        "length": 4
+      },
+      {
+        "step": 28,
+        "pitch": 74,
+        "length": 4
+      },
+      {
+        "step": 32,
+        "pitch": 76,
+        "length": 8
+      },
+      {
+        "step": 40,
+        "pitch": 81,
+        "length": 4
+      },
+      {
+        "step": 44,
+        "pitch": 73,
+        "length": 4
+      },
+      {
+        "step": 52,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 54,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 56,
+        "pitch": 71,
+        "length": 4
+      },
+      {
+        "step": 60,
+        "pitch": 74,
+        "length": 4
+      },
+      {
+        "step": 64,
+        "pitch": 76,
+        "length": 4
+      },
+      {
+        "step": 70,
+        "pitch": 71,
+        "length": 8
+      },
+      {
+        "step": 80,
+        "pitch": 71,
+        "length": 4
+      },
+      {
+        "step": 84,
+        "pitch": 74,
+        "length": 4
+      },
+      {
+        "step": 94,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 96,
+        "pitch": 78,
+        "length": 4
+      },
+      {
+        "step": 100,
+        "pitch": 81,
+        "length": 4
+      },
+      {
+        "step": 104,
+        "pitch": 79,
+        "length": 2
+      },
+      {
+        "step": 106,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 108,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 110,
+        "pitch": 74,
+        "length": 4
+      },
+      {
+        "step": 116,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 118,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 120,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 122,
+        "pitch": 74,
+        "length": 6
+      }
+    ],
+    "loops": 1,
+    "arp": true,
+    "arpPatterns": [
+      [
+        50,
+        54,
+        57,
+        54
+      ],
+      [
+        45,
+        49,
+        52,
+        49
+      ],
+      [
+        47,
+        50,
+        54,
+        50
+      ],
+      [
+        55,
+        59,
+        62,
+        59
+      ],
+      [
+        45,
+        49,
+        52,
+        49
+      ]
+    ],
+    "notes": "Retains the earlier omitted grace notes and octave-adapted 8va pairs."
+  },
+  "veridis": {
+    "title": "Veridis Quo",
+    "artist": "Daft Punk",
+    "score": "Bars 2–5",
+    "key": "A",
+    "keyTurn": -3,
+    "keyPc": 9,
+    "scale": "Natural Minor",
+    "scaleId": 1,
+    "scaleShort": "MIN",
+    "bpm": 110,
+    "patch": "FM PAD",
+    "patchTurn": -2,
+    "decay": 50,
+    "mix": 11,
+    "drum": "House",
+    "drumTurn": 4,
+    "grooveReason": "Four-on-the-floor 909 kick, backbeat claps and offbeat hats fit the house pulse.",
+    "backOct": 1,
+    "leadOct": 1,
+    "backBars": 4,
+    "leadBars": 4,
+    "backing": [
+      {
+        "name": "Dm",
+        "bass": 50,
+        "pcs": [
+          2,
+          5,
+          9
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 0,
+        "gate": 14
+      },
+      {
+        "name": "G",
+        "bass": 55,
+        "pcs": [
+          7,
+          11,
+          2
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 14,
+        "gate": 16
+      },
+      {
+        "name": "Am",
+        "bass": 57,
+        "pcs": [
+          9,
+          0,
+          4
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 30,
+        "gate": 16
+      },
+      {
+        "name": "F",
+        "bass": 53,
+        "pcs": [
+          5,
+          9,
+          0
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 46,
+        "gate": 8
+      },
+      {
+        "name": "Em",
+        "bass": 52,
+        "pcs": [
+          4,
+          7,
+          11
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 54,
+        "gate": 8
+      },
+      {
+        "name": "Dm",
+        "bass": 50,
+        "pcs": [
+          2,
+          5,
+          9
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 62,
+        "gate": 1
+      }
+    ],
+    "melody": [
+      {
+        "step": 1,
+        "pitch": 77,
+        "length": 1
+      },
+      {
+        "step": 2,
+        "pitch": 76,
+        "length": 1
+      },
+      {
+        "step": 3,
+        "pitch": 77,
+        "length": 1
+      },
+      {
+        "step": 4,
+        "pitch": 74,
+        "length": 3
+      },
+      {
+        "step": 7,
+        "pitch": 77,
+        "length": 1
+      },
+      {
+        "step": 8,
+        "pitch": 72,
+        "length": 1
+      },
+      {
+        "step": 9,
+        "pitch": 77,
+        "length": 1
+      },
+      {
+        "step": 10,
+        "pitch": 71,
+        "length": 22
+      },
+      {
+        "step": 33,
+        "pitch": 76,
+        "length": 1
+      },
+      {
+        "step": 34,
+        "pitch": 74,
+        "length": 1
+      },
+      {
+        "step": 35,
+        "pitch": 76,
+        "length": 1
+      },
+      {
+        "step": 36,
+        "pitch": 72,
+        "length": 3
+      },
+      {
+        "step": 39,
+        "pitch": 76,
+        "length": 1
+      },
+      {
+        "step": 40,
+        "pitch": 71,
+        "length": 1
+      },
+      {
+        "step": 41,
+        "pitch": 76,
+        "length": 1
+      },
+      {
+        "step": 42,
+        "pitch": 69,
+        "length": 22
+      }
+    ],
+    "loops": 2
+  },
+  "levitating": {
+    "title": "Levitating",
+    "artist": "Dua Lipa",
+    "score": "Bars 5–12",
+    "key": "B",
+    "keyTurn": -1,
+    "keyPc": 11,
+    "scale": "Natural Minor",
+    "scaleId": 1,
+    "scaleShort": "MIN",
+    "bpm": 105,
+    "patch": "FM DX TINE",
+    "patchTurn": 2,
+    "decay": 32,
+    "mix": 8,
+    "drum": "House",
+    "drumTurn": 4,
+    "grooveReason": "Straight four-on-floor and offbeat open hats for the disco-inspired backing.",
+    "backOct": 0,
+    "leadOct": 1,
+    "backBars": 4,
+    "leadBars": 8,
+    "backing": [
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 0,
+        "gate": 3
+      },
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 3,
+        "gate": 1
+      },
+      {
+        "name": "F#m",
+        "bass": 42,
+        "pcs": [
+          6,
+          9,
+          1
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 8,
+        "gate": 3
+      },
+      {
+        "name": "F#m",
+        "bass": 42,
+        "pcs": [
+          6,
+          9,
+          1
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 11,
+        "gate": 1
+      },
+      {
+        "name": "Em",
+        "bass": 40,
+        "pcs": [
+          4,
+          7,
+          11
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 16,
+        "gate": 3
+      },
+      {
+        "name": "Em",
+        "bass": 40,
+        "pcs": [
+          4,
+          7,
+          11
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 19,
+        "gate": 1
+      },
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 24,
+        "gate": 3
+      },
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 27,
+        "gate": 1
+      },
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 32,
+        "gate": 3
+      },
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 35,
+        "gate": 1
+      },
+      {
+        "name": "F#m",
+        "bass": 42,
+        "pcs": [
+          6,
+          9,
+          1
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 40,
+        "gate": 3
+      },
+      {
+        "name": "F#m",
+        "bass": 42,
+        "pcs": [
+          6,
+          9,
+          1
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 43,
+        "gate": 1
+      },
+      {
+        "name": "Em",
+        "bass": 40,
+        "pcs": [
+          4,
+          7,
+          11
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 48,
+        "gate": 3
+      },
+      {
+        "name": "Em",
+        "bass": 40,
+        "pcs": [
+          4,
+          7,
+          11
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 51,
+        "gate": 1
+      },
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 56,
+        "gate": 3
+      },
+      {
+        "name": "Bm",
+        "bass": 47,
+        "pcs": [
+          11,
+          2,
+          6
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 59,
+        "gate": 1
+      }
+    ],
+    "melody": [
+      {
+        "step": 0,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 2,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 4,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 6,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 8,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 10,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 12,
+        "pitch": 73,
+        "length": 2
+      },
+      {
+        "step": 14,
+        "pitch": 73,
+        "length": 2
+      },
+      {
+        "step": 16,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 18,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 20,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 22,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 24,
+        "pitch": 71,
+        "length": 4
+      },
+      {
+        "step": 32,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 34,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 36,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 38,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 40,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 42,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 44,
+        "pitch": 73,
+        "length": 2
+      },
+      {
+        "step": 46,
+        "pitch": 73,
+        "length": 2
+      },
+      {
+        "step": 48,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 50,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 52,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 54,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 56,
+        "pitch": 71,
+        "length": 4
+      },
+      {
+        "step": 64,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 66,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 68,
+        "pitch": 73,
+        "length": 4
+      },
+      {
+        "step": 72,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 74,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 76,
+        "pitch": 76,
+        "length": 4
+      },
+      {
+        "step": 80,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 82,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 84,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 86,
+        "pitch": 81,
+        "length": 2
+      },
+      {
+        "step": 88,
+        "pitch": 78,
+        "length": 4
+      },
+      {
+        "step": 96,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 98,
+        "pitch": 78,
+        "length": 2
+      },
+      {
+        "step": 100,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 102,
+        "pitch": 76,
+        "length": 2
+      },
+      {
+        "step": 104,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 106,
+        "pitch": 74,
+        "length": 2
+      },
+      {
+        "step": 108,
+        "pitch": 73,
+        "length": 2
+      },
+      {
+        "step": 110,
+        "pitch": 73,
+        "length": 2
+      },
+      {
+        "step": 112,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 114,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 116,
+        "pitch": 71,
+        "length": 2
+      },
+      {
+        "step": 118,
+        "pitch": 69,
+        "length": 2
+      },
+      {
+        "step": 120,
+        "pitch": 71,
+        "length": 4
+      }
+    ],
+    "loops": 1
+  },
+  "lights": {
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "score": "Bars 11–18",
+    "key": "F",
+    "keyTurn": 5,
+    "keyPc": 5,
+    "scale": "Dorian",
+    "scaleId": 4,
+    "scaleShort": "DOR",
+    "bpm": 170,
+    "patch": "FM STRINGS",
+    "patchTurn": 6,
+    "decay": 32,
+    "mix": 8,
+    "drum": "Pop",
+    "drumTurn": 0,
+    "grooveReason": "Straight kick, backbeat and eighth-note hats suit the driving 170 BPM synth-pop feel.",
+    "backOct": 0,
+    "leadOct": 1,
+    "backBars": 8,
+    "leadBars": 8,
+    "backing": [
+      {
+        "name": "Fm",
+        "bass": 41,
+        "pcs": [
+          5,
+          8,
+          0
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 0,
+        "gate": 31
+      },
+      {
+        "name": "Cm",
+        "bass": 48,
+        "pcs": [
+          0,
+          3,
+          7
+        ],
+        "mods": [
+          "G#3"
+        ],
+        "step": 32,
+        "gate": 31
+      },
+      {
+        "name": "Eb",
+        "bass": 39,
+        "pcs": [
+          3,
+          7,
+          10
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 64,
+        "gate": 32
+      },
+      {
+        "name": "Bb",
+        "bass": 46,
+        "pcs": [
+          10,
+          2,
+          5
+        ],
+        "mods": [
+          "F#3"
+        ],
+        "step": 96,
+        "gate": 30
+      }
+    ],
+    "melody": [
+      {
+        "step": 0,
+        "pitch": 77,
+        "length": 8
+      },
+      {
+        "step": 8,
+        "pitch": 77,
+        "length": 6
+      },
+      {
+        "step": 14,
+        "pitch": 75,
+        "length": 2
+      },
+      {
+        "step": 16,
+        "pitch": 77,
+        "length": 2
+      },
+      {
+        "step": 18,
+        "pitch": 79,
+        "length": 4
+      },
+      {
+        "step": 22,
+        "pitch": 72,
+        "length": 4
+      },
+      {
+        "step": 26,
+        "pitch": 75,
+        "length": 6
+      },
+      {
+        "step": 32,
+        "pitch": 77,
+        "length": 8
+      },
+      {
+        "step": 40,
+        "pitch": 77,
+        "length": 6
+      },
+      {
+        "step": 46,
+        "pitch": 75,
+        "length": 2
+      },
+      {
+        "step": 48,
+        "pitch": 77,
+        "length": 2
+      },
+      {
+        "step": 50,
+        "pitch": 79,
+        "length": 4
+      },
+      {
+        "step": 54,
+        "pitch": 72,
+        "length": 4
+      },
+      {
+        "step": 58,
+        "pitch": 75,
+        "length": 6
+      },
+      {
+        "step": 64,
+        "pitch": 82,
+        "length": 2
+      },
+      {
+        "step": 66,
+        "pitch": 79,
+        "length": 4
+      },
+      {
+        "step": 70,
+        "pitch": 77,
+        "length": 4
+      },
+      {
+        "step": 74,
+        "pitch": 75,
+        "length": 6
+      },
+      {
+        "step": 80,
+        "pitch": 82,
+        "length": 2
+      },
+      {
+        "step": 82,
+        "pitch": 79,
+        "length": 4
+      },
+      {
+        "step": 86,
+        "pitch": 77,
+        "length": 4
+      },
+      {
+        "step": 90,
+        "pitch": 75,
+        "length": 4
+      },
+      {
+        "step": 94,
+        "pitch": 77,
+        "length": 18
+      },
+      {
+        "step": 120,
+        "pitch": 72,
+        "length": 2
+      },
+      {
+        "step": 122,
+        "pitch": 70,
+        "length": 2
+      },
+      {
+        "step": 124,
+        "pitch": 72,
+        "length": 2
+      },
+      {
+        "step": 126,
+        "pitch": 70,
+        "length": 2
+      }
+    ],
+    "loops": 1
+  }
+}

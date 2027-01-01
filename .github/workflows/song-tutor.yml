@@ -10,6 +10,11 @@ permissions:
   contents: read
 jobs:
   render:
+    name: Render ${{ matrix.lesson }}
+    strategy:
+      fail-fast: false
+      matrix:
+        lesson: [after-dark-basic, hill-basic, veridis-basic, levitating-basic, lights-basic]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -46,6 +51,8 @@ jobs:
           python3 -c 'import sys; sys.path.insert(0, "tools"); import build; build.generate()'
           sh tools/emu/web/build_web.sh
       - name: Render tutorial
+        env:
+          CF_LESSON: ${{ matrix.lesson }}
         run: node tools/song-tutor/record.mjs build/song-tutor
       - name: Verify MP4
         run: |
@@ -53,9 +60,10 @@ jobs:
           ffmpeg -v error -i build/song-tutor/tutorial.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:
-          name: coralflower-tutorial
+          name: coralflower-tutorial-${{ matrix.lesson }}
           path: |
             build/song-tutor/tutorial.mp4
             build/song-tutor/captions.srt
+            build/song-tutor/lesson-notes.txt
             firmware/build/emu-web/
           if-no-files-found: error
