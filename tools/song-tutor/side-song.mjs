@@ -138,7 +138,10 @@ for(let i=0;i<cfg.backing.length;i++){
 }
 const stop=Math.min(at(loopSteps)-120,Math.max(ms,at(loopSteps)-180));if(stop>ms)wait(stop-ms);
 rhythm=null;say('REC → End the take.','b'+BTN.indexOf('REC'));button('REC');wait(600);
-const stored=expectTrack(0),positions=cfg.backing.map(c=>Math.floor(c.step/16)+'.'+(c.step%16)*6+'('+c.pcs[0]+')');
+// REC finishes on the PATTERN playback screen; SAVE subsequently opens SEQUENCER.
+const stored=assertScreen('PATTERN');
+if(!/sq: pat 0 trk 0 /.test(stored))throw Error('Expected recorded Pattern A chord track');
+const positions=cfg.backing.map(c=>Math.floor(c.step/16)+'.'+(c.step%16)*6+'('+c.pcs[0]+')');
 if(!stored.includes('track: '+positions.join(' ')))throw Error('Recorded chord positions differ');
 const lengths=[...(stored.match(/sq lengths:([^\n]*)/)?.[1]||'').matchAll(/(\d+)\.(\d+)\+(\d+)/g)].map(m=>+m[3]);
 if(lengths.length!==cfg.backing.length||lengths.some((l,i)=>Math.abs(l-cfg.backing[i].gate*6)>6))throw Error('Recorded gate differs by more than one sixteenth '+lengths);
